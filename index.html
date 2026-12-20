@@ -31,7 +31,7 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .drop img.ph{width:54px;height:54px;opacity:.85}
 .drop b{color:var(--tx);font-size:15px}
 .drop.on{border-style:solid;background:rgba(232,196,106,.12)}
-.drop .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0a07}
 .drop:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .fh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px}
 .fh img{width:44px;height:44px;margin:-6px 0}
@@ -105,6 +105,7 @@ ol li{background:rgba(0,0,0,.28)}
 
 .cpr{max-width:1140px;margin:0 auto 36px;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);font-size:15px;font-weight:600;line-height:1.6;color:var(--tx);text-align:center}
 @media (max-width:1180px){.cpr{margin:0 20px 36px}}
+.pinlayer{position:absolute;pointer-events:none}.pinlayer i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -257,44 +258,43 @@ function showResult(name,why,alts,how,fb){
   document.getElementById('clr').onclick=reset }
 function reset(){ runId++; LAST=null; drop.querySelector('.shot')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
-let REFS=null, MATCH=null;
-async function matcher(){ if(!MATCH) MATCH=import('./match.js'); const m=await MATCH; if(!REFS){ const r=await fetch('refs.json'); REFS=m.decodeRefs(await r.json()) } return m }
+let PINS=null, MATCH=null;
+async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); PINS={protos:r.protos,refs:m.unpack(r.refs)} } return m }
+function drawPins(pins){
+  const sh=drop.querySelector('.shot'); if(!sh) return; drop.querySelector('.pinlayer')?.remove();
+  const box=document.createElement('div'); box.className='pinlayer';
+  const cw=drop.clientWidth, ch=drop.clientHeight, ar=sh.naturalWidth/sh.naturalHeight; let w=cw,h=cw/ar; if(h>ch){ h=ch; w=ch*ar }
+  Object.assign(box.style,{left:(cw-w)/2+'px',top:(ch-h)/2+'px',width:w+'px',height:h+'px'});
+  const col=['#ff5a4e','#ffd23c','#46e0ff'];
+  for(const p of pins){ const d=document.createElement('i'); d.style.left=(p.px*100)+'%'; d.style.top=(p.py*100)+'%'; d.style.borderColor=col[p.t]; box.append(d) }
+  drop.append(box) }
 async function analyze(file){
   if(!file||!file.type.startsWith('image/')) return; const id=++runId;
   const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode().catch(()=>{});
   if(!img.naturalWidth){ res.innerHTML='<p class="msg">이미지를 읽지 못했어요. 다른 파일로 해 주세요.</p>'; return }
-  drop.querySelector('.shot')?.remove(); const sh=img.cloneNode(); sh.className='shot'; sh.alt='올린 스크린샷'; drop.append(sh); drop.classList.add('on');
+  drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); const sh=img.cloneNode(); sh.className='shot'; sh.alt='올린 스크린샷'; drop.append(sh); drop.classList.add('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">분석 중</h2><p class="msg"><span class="spin"></span><span id="st">인식 모델을 준비하고 있어요…</span></p>';
   const st=t=>{ const el=document.getElementById('st'); if(el&&id===runId) el.textContent=t };
-  let ranked;
+  let ranked, pins;
   try{
     const m=await matcher();
     await m.loadModel(p=>st('인식 모델 받는 중 '+Math.round(p)+'% (처음 한 번만, 약 25MB)'));
-    st('핀 배치와 지형 모양을 비교하고 있어요…');
-    ranked=await m.rank(img,REFS,(p,e)=>{ if(e) LASTEMB=e; st('핀 배치와 지형 모양을 비교하고 있어요… '+Math.round(p*100)+'%') });
+    st('핀을 찾고 있어요… (몇 초 걸려요)');
+    const P=await m.patchFeatures(img); if(id!==runId) return;
+    pins=m.findPins(P,PINS.protos);
+    drawPins(pins);
+    st('핀 '+pins.length+'개를 찾았어요. 코스별 핀 배치와 맞춰 보는 중…');
+    await new Promise(r=>setTimeout(r,30));
+    ranked=m.rank(pins,PINS.refs);
   }catch(e){ if(id!==runId) return; console.error(e);
     res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
   if(id!==runId) return;
-  const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][1], s1=ranked[1]?ranked[1][1]:0, sure=s0>=1&&s0-s1>=0.06;
-  LAST={guess:top[0],method:'shape',conf:Math.round(s0*1000)/1000,top,f:LASTEMB?{c:encVec(LASTEMB.cls),m:encVec(LASTEMB.mean)}:null,done:false};
-  const how=sure?'핀 배치·지형 모양 비교로 찾았어요.':'비슷한 코스가 여럿이라 확실하지 않아요. 아래 후보도 확인해 주세요.';
-  const sample=await getSample(); if(id!==runId) return;
-  if(!sample){ showResult(top[0],'',top.slice(1,4),how); return }
-  st('Claude가 핀 배치를 확인하고 있어요…');
-  try{
-    const blob=await new Promise(r=>{ const c=document.createElement('canvas'), k=Math.min(1,1280/img.naturalWidth); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(r,'image/jpeg',.85) });
-    const list=Object.keys(DESC).map(n=>'- '+n+(top.includes(n)?' (모양 비교 후보 '+(top.indexOf(n)+1)+'위)':'')+': '+DESC[n]).join('\n');
-    const prompt='몬스터 헌터 와일즈의 나무통 굴리기 미니게임 스크린샷이야. 아래 코스 설명 중 이 스크린샷과 같은 코스를 골라.\n용어: 초대형 핀=코스에 하나 있는 가장 큰 고양이 얼굴 토템(200점), 대형 핀=여러 개가 줄지어 선 고양이 토템(70점), 중형 핀=노란 항아리(20점), 소형 핀=작은 빨간 병(2점).\n핀의 종류·개수·배치, 바위 모양, 조명(밝은 낮/어두운 동굴/밤), 깃발·폭포 같은 배경을 비교해. 모양 비교 후보 순위는 참고만 해.\n\n'+list+'\n\nJSON으로만 답해: {"course":"코스 이름(목록에 있는 이름 그대로)","confidence":0~1 숫자,"reason":"한국어 한 문장 근거","others":["다음으로 비슷한 코스 이름", "..."]}. 나무통 굴리기 화면이 아니면 course를 null로.';
-    const r=await sample.json(prompt,{images:[blob],modelTier:'default'}); if(id!==runId) return;
-    if(!r||!r.course||!byName(r.course)){ showResult(top[0],r&&r.reason?String(r.reason):'',top.slice(1,4),'Claude가 확실히 못 골라서 모양 비교 1위를 보여 줘요. 틀리면 아래 후보를 눌러 주세요.'); return }
-    const alts=[...(Array.isArray(r.others)?r.others:[]),...top].filter(n=>n!==r.course&&byName(n)).filter((n,i,a)=>a.indexOf(n)===i).slice(0,4);
-    const conf=Math.round((+r.confidence||0)*100);
-    LAST.guess=r.course; LAST.method='claude'; LAST.conf=+r.confidence||0;
-    showResult(r.course,String(r.reason||''),alts,'Claude 판단 · 확신 '+conf+'%'+(conf<60?' — 확신이 낮아요. 후보도 확인해 주세요.':''));
-  }catch(e){ if(id!==runId) return; showResult(top[0],'',top.slice(1,4),how) }
+  const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][1], s1=ranked[1]?ranked[1][1]:0, sure=s0>=0.55&&s0-s1>=0.05;
+  const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
+  LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,f:null,done:false};
+  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%'+(sure?'로 찾았어요.':' — 비슷한 코스가 여럿이라 확실하지 않아요. 아래 후보도 확인해 주세요.');
+  showResult(top[0],'',top.slice(1,4),how);
 }
-let LASTEMB=null;
-const encVec=v=>{ const mx=Math.max(...v.map(Math.abs))||1; let s=''; for(const a of v){ let q=Math.round(a/mx*127); if(q<0) q+=256; s+=String.fromCharCode(q) } return btoa(s) };
 drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
 fileIn.onchange=()=>{ analyze(fileIn.files[0]); fileIn.value='' };
 const camIn=document.getElementById('camin'); document.getElementById('camb').onclick=()=>camIn.click(); camIn.onchange=()=>{ if(camIn.files[0]) analyze(camIn.files[0]); camIn.value='' };
