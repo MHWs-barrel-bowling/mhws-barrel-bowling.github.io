@@ -48,11 +48,11 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .fb.opts{display:grid;gap:8px;padding:10px 12px;align-items:stretch}
 .fbq{margin:0;color:var(--tx);font-size:13.5px}
 .fbrow{display:flex;flex-wrap:wrap;gap:8px}
-.opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 4px;border-radius:0;border:10px solid transparent;border-image:url(a/frame.png) 20 / 10px stretch;background:transparent;color:var(--tx);font:700 15px inherit;font-family:inherit;cursor:pointer}
 .opt .ck{width:27px;height:24px;flex:none;background:url(a/chk0.png) 0 0/27px 24px no-repeat}
-.opt:hover{border-color:var(--gold2)}
+.opt:hover{color:var(--gold)}
 .opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.opt[aria-checked=true]{border-color:var(--gold);background:rgba(232,196,106,.14);color:var(--gold)}
+.opt[aria-checked=true]{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 .opt[aria-checked=true] .ck{background-image:url(a/chk1.png)}
 .opt.dim{opacity:.45}
 #fbsel{min-height:40px;width:100%}
