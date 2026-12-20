@@ -155,10 +155,10 @@ ol li{background:rgba(0,0,0,.28)}
 <button class="chip" data-g="여름" aria-pressed="false">여름 축제 (용화)</button>
 <button class="chip" data-g="가을" aria-pressed="false">가을 축제 (몽화)</button>
 <button class="chip" data-g="겨울" aria-pressed="false">겨울 축제 (축요)</button>
-<button class="chip" id="easy" aria-pressed="false"><img class="rk" src="a/rank_a.png" alt="A">성공률 8/10 이상만</button>
+
 <span class="sp"></span>
 <input id="q" type="search" placeholder="코스 번호" aria-label="코스 번호로 찾기" inputmode="numeric">
-<select id="sort" aria-label="정렬"><option value="num">코스 순</option><option value="rate">A 성공률 높은 순</option></select>
+
 </div></div>
 <main id="list"></main>
 <footer><img src="a/paw.png" alt="">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=capcommh&amp;no=1040207" target="_blank" rel="noopener">족보 모음집 1부</a> · <a href="https://gall.dcinside.com/mgallery/board/view/?id=capcommh&amp;no=1242590" target="_blank" rel="noopener">족보 모음집 2부</a>. 서는 위치·조준점 사진과 영상은 각 링크에서 보세요.</footer>
@@ -236,8 +236,6 @@ function render(){
   if(SORT==='rate') L=[...L].sort((a,b)=>(b.rate??-1)-(a.rate??-1)||((GR[a.grind]||[,,9])[2]-(GR[b.grind]||[,,9])[2]));
   document.getElementById('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">조건에 맞는 코스가 없어요.</div>' }
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
-document.getElementById('easy').onclick=e=>{EZ=!EZ;e.currentTarget.setAttribute('aria-pressed',String(EZ));render()};
-document.getElementById('sort').onchange=e=>{SORT=e.target.value;render()};
 document.getElementById('q').oninput=e=>{Q=e.target.value.replace(/\D/g,'');render()};
 render();
 
