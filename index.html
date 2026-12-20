@@ -234,7 +234,7 @@ let runId=0;
 let LAST=null;
 const dbP=()=>Promise.resolve(null);
 // 제보 저장소 (Supabase). 비어 있으면 제보 버튼이 나오지 않는다.
-const SUBMIT={url:'',key:''};
+const SUBMIT={url:'https://zvqlabtyxrasvntyxqik.supabase.co',key:'sb_publishable_O24S9Ly6xl5dXjTnNYd8PQ_cU6k1uLP'};
 const canSubmit=()=>!!(SUBMIT.url&&SUBMIT.key);
 function thumbOf(img){ const k=Math.min(1,640/img.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.72) }
 async function record(ok,actual){
