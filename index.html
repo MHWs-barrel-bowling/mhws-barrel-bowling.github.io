@@ -45,19 +45,17 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--gold2);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .why{margin:8px 0 0;font-size:13px;color:var(--dim)}
-.fb.opts{display:grid;gap:8px;padding:10px;align-items:stretch}
+.fb.opts{display:grid;gap:8px;padding:10px 12px;align-items:stretch}
 .fbq{margin:0;color:var(--tx);font-size:13.5px}
-.opt{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:4px;align-items:center;width:100%;text-align:left;min-height:64px;padding:6px 10px;border:24px solid transparent;border-width:12px;border-image:url(a/opt.png) 24 fill / 12px stretch;background:transparent;color:#f3ecd8;font:inherit;cursor:pointer}
-.opt .ck{width:27px;height:24px;background:url(a/chk0.png) 0 0/27px 24px no-repeat}
-.opt b{font-size:16px;font-weight:700;text-underline-offset:4px}
-.opt small{grid-column:1/-1;font-size:13px;color:#d9cfb6;line-height:1.45}
-.opt:hover b,.opt:focus-visible b{text-decoration:underline}
+.fbrow{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.opt .ck{width:27px;height:24px;flex:none;background:url(a/chk0.png) 0 0/27px 24px no-repeat}
+.opt:hover{border-color:var(--gold2)}
 .opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opt[aria-checked=true]{border-color:var(--gold);background:rgba(232,196,106,.14);color:var(--gold)}
 .opt[aria-checked=true] .ck{background-image:url(a/chk1.png)}
-.opt[aria-checked=true] b{text-decoration:underline}
-.opt[aria-checked=true] small{color:#f3ecd8}
-.opt select{grid-column:1/-1;min-height:38px;width:100%}
 .opt.dim{opacity:.45}
+#fbsel{min-height:40px;width:100%}
 @media (prefers-reduced-motion:no-preference){.opt[aria-checked=true] .ck{animation:ckpop .22s ease-out}@keyframes ckpop{0%{transform:scale(.7)}70%{transform:scale(1.12)}100%{transform:scale(1)}}}
 .fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.28);font-size:13px;color:var(--tx)}.fb button:not(.opt){display:inline-flex;align-items:center;gap:5px;min-height:32px;border:12px solid transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;background:transparent;color:#fbf6e8;font:700 13px inherit;font-family:inherit;padding:0 2px;line-height:1;cursor:pointer;text-shadow:0 1px 0 #000}.fb button img,.fbd img{width:18px;height:18px}.fb select{min-height:36px;flex:1;min-width:180px}.fbd{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .fest{--fc:#e8c46a;--f1:rgba(232,196,106,.2);--f2:rgba(232,196,106,.04);--fl:rgba(232,196,106,.5);display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 16px 10px 12px;border-radius:10px;border:1px solid var(--fl);background:radial-gradient(120% 180% at 0% 50%,var(--f1),var(--f2) 70%),#1d1712;font-size:14px;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}.fest[hidden]{display:none}.fest img{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 6px var(--fc))}.fest span{flex:1;min-width:0}.fest b{color:var(--fc)}.fest em{font-style:normal;font-weight:700;color:var(--fc);margin-left:4px;padding:1px 8px;border-radius:999px;border:1px solid var(--fl);font-size:12.5px;white-space:nowrap}
@@ -224,7 +222,7 @@ function card(c){
   const st=(gr||c.rate!=null)?'<div class="st">'+df+(c.rate!=null?'<span class="rate"><img class="rk" src="a/rank_a.png" alt="A">성공률 <b>'+c.rate+'</b>/10</span>':'')+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
   const s=c.s.length?'<ol>'+c.s.map((x,i)=>'<li><div class="ch"><img src="a/hex.png" alt="">'+(i+1)+'구</div><span class="n"><img src="a/'+PI[(c.t&&c.t[i])||'s']+'.png" alt="'+PN[(c.t&&c.t[i])||'s']+' 핀" title="'+PN[(c.t&&c.t[i])||'s']+' 핀 노림">'+'</span><div><span><img src="a/stand.png" alt="서는 위치" title="서는 위치">'+esc(x[0])+'</span><em><img src="a/aim.png" alt="조준하는 곳" title="조준하는 곳">'+esc(x[1])+'</em></div></li>').join('')+'</ol>':'<div class="na">글로 정리된 족보가 없어요. 영상을 참고하세요.</div>';
   const lk=(c.p.length?'<div class="gl">'+c.p.map((u,i)=>'<a class="dc" href="'+u+'" target="_blank" rel="noopener"><img src="a/dcpaw.png" alt="">갤 공략'+(c.p.length>1?' '+(i+1):'')+' 보기</a>').join('')+'</div>':'')+'<div class="lk">'+(c.x||[]).map(a=>'<a class="jp" href="'+a[1]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a>').join('')+c.v.map((u,i)=>'<a class="yt" href="'+u+'" target="_blank" rel="noopener">▶ 영상'+(c.v.length>1?' '+(i+1):'')+'</a>').join('')+'</div>';
-  return '<article class="card'+(c.rate>=9?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+(c.d?'<span class="d">'+c.d+' 공략</span>':'')+'</div>'+st+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+lk+'</article>' }
+  return '<article class="card'+(c.rate>=9?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+''+'</div>'+st+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+lk+'</article>' }
 // 축제 기간 (한국 시간). 새 축제 일정이 나오면 여기에 추가
 const FESTS=[{g:'겨울',s:'2026-12-02T09:00:00+09:00',e:'2027-01-13T08:59:00+09:00'}];
 const NOWF=FESTS.find(f=>{ const t=Date.now(); return t>=Date.parse(f.s)&&t<=Date.parse(f.e) });
@@ -266,22 +264,17 @@ async function record(ok,actual){
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
   const box=res.querySelector('.fb'); if(!box) return; box.classList.add('opts');
-  box.setAttribute('role','radiogroup'); box.setAttribute('aria-label','이 코스 맞나요?');
   box.innerHTML='<p class="fbq">이 코스 맞나요? 알려 주시면 인식 개선에 써요.</p>'
-    +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="1"><span class="ck"></span><b>맞아요</b><small>찾은 코스가 맞아요. 스크린샷이 작게 줄여져 함께 보내져요.</small></button>'
-    +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="0"><span class="ck"></span><b>아니에요</b><small>다른 코스예요. 실제 코스를 고르면 틀린 결과로 기록해요.</small></button>'
-    +'<p class="fbq"><small class="fbshot">화면에 닉네임이 있으면 같이 보일 수 있어요.</small></p>';
-  const yes=box.querySelector('[data-ok="1"]'), no=box.querySelector('[data-ok="0"]');
+    +'<div class="fbrow" role="radiogroup" aria-label="이 코스 맞나요?"><button type="button" class="opt" role="radio" aria-checked="false" data-ok="1"><span class="ck"></span>맞아요</button>'
+    +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="0"><span class="ck"></span>아니에요</button></div>';
+  const q=box.querySelector('.fbq'), yes=box.querySelector('[data-ok="1"]'), no=box.querySelector('[data-ok="0"]');
   const pick=(on,off)=>{ on.setAttribute('aria-checked','true'); off.setAttribute('aria-checked','false'); off.classList.add('dim'); off.disabled=true };
   yes.onclick=async()=>{ if(yes.getAttribute('aria-checked')==='true') return; pick(yes,no); res.querySelector('.alts')?.remove();
-    yes.querySelector('small').textContent='보내는 중…'; const sv=await record(true,name);
-    no.remove(); box.querySelectorAll('.fbq').forEach(p=>p.remove());
-    yes.querySelector('small').textContent=sv?'고마워요! 보내 주신 내용은 확인 후 반영할게요.':'고마워요! 전송에는 실패했어요.' };
-  no.onclick=()=>{ if(no.getAttribute('aria-checked')==='true') return; pick(no,yes);
-    const sm=no.querySelector('small'); sm.textContent='실제 코스를 골라 주세요.';
+    q.textContent='보내는 중…'; const sv=await record(true,name); no.remove();
+    q.textContent=sv?'고마워요! 확인 후 반영할게요.':'고마워요! 전송에는 실패했어요.' };
+  no.onclick=()=>{ if(no.getAttribute('aria-checked')==='true') return; pick(no,yes); q.textContent='실제 코스를 골라 주세요.';
     const sel=document.createElement('select'); sel.id='fbsel'; sel.setAttribute('aria-label','실제 코스'); sel.innerHTML='<option value="">코스 선택…</option>'+optList();
-    no.after(sel); sel.style.marginTop='-2px';
-    sel.focus();
+    box.append(sel); sel.focus();
     sel.onchange=async()=>{ const v=sel.value; if(!v) return; const sv=await record(false,v); showResult(v,'',[],'직접 고른 코스예요. '+(sv?'틀린 결과로 기록했어요, 고마워요!':'고마워요!'),false) } } }
 function showResult(name,why,alts,how,fb){
   const c=byName(name); if(!c) return; const ask=fb!==false&&canSubmit()&&LAST&&!LAST.done;
