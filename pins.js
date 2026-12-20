@@ -93,11 +93,17 @@ export function findPins(P, protos, opts = {}) {
     cand.push({ X: (cx - 0.5) * ar, Y: cy, t: cls[y * gw + x], s: v, px: cx, py: cy });
   }
   cand.sort((a, b) => b.s - a.s);
+  // pins near the camera look big and light up several patches, so the same-type
+  // exclusion radius grows toward the bottom of the frame (closer to the camera)
   const out = [], r0 = 1.6 / gh;
   for (const p of cand) {
-    const r = p.t === 2 ? 0.09 : 0.035;
-    if (out.some(q => ((q.X - p.X) ** 2 + (q.Y - p.Y) ** 2 < r0 * r0) || (q.t === p.t && (q.X - p.X) ** 2 + (q.Y - p.Y) ** 2 < r * r))) continue;
-    out.push(p);
+    let ok = true;
+    for (const q of out) {
+      const d2 = (q.X - p.X) ** 2 + (q.Y - p.Y) ** 2, Y = Math.max(p.Y, q.Y);
+      if (d2 < r0 * r0) { ok = false; break }
+      if (q.t === p.t) { const r = p.t === 2 ? 0.12 + 0.15 * Y : 0.035 + 0.04 * Y * Y; if (d2 < r * r) { ok = false; break } }
+    }
+    if (ok) out.push(p);
   }
   return out;
 }
@@ -123,10 +129,39 @@ export function layoutScore(Q, R, tol = 0.045) {
   return best;
 }
 
-export function rank(Q, refs) {
-  const best = {};
-  for (const r of refs) { const s = layoutScore(Q, r.P); if (!(r.n in best) || s > best[r.n]) best[r.n] = s }
-  return Object.entries(best).sort((a, b) => b[1] - a[1]);
+// whole-picture look of the scene (terrain shapes, in grey so colour and lighting matter less)
+export async function globalFeature(img) {
+  const model = await loadModel();
+  const box = trimBox(img), T = 224, top = Math.round(box.h * 0.12);
+  const cv = document.createElement('canvas'); cv.width = T; cv.height = T;
+  const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+  x.drawImage(img, box.x, box.y + top, box.w, box.h - top, 0, 0, T, T);
+  const d = x.getImageData(0, 0, T, T).data, n = T * T, m = [0, 0, 0];
+  for (let i = 0; i < n; i++) { m[0] += d[i * 4]; m[1] += d[i * 4 + 1]; m[2] += d[i * 4 + 2] }
+  const avg = (m[0] + m[1] + m[2]) / 3, g = m.map(v => avg / (v || 1));
+  const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], t = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    const v = (Math.min(1, d[i * 4] * g[0] / 255) + Math.min(1, d[i * 4 + 1] * g[1] / 255) + Math.min(1, d[i * 4 + 2] * g[2] / 255)) / 3;
+    for (let c = 0; c < 3; c++) t[c * n + i] = (v - mean[c]) / std[c];
+  }
+  const out = await model({ pixel_values: new Tensor('float32', t, [1, 3, T, T]) });
+  const a = out.last_hidden_state.data, v = new Float32Array(384);
+  let s = 0; for (let j = 0; j < 384; j++) { v[j] = a[j]; s += a[j] * a[j] } s = Math.sqrt(s) || 1;
+  for (let j = 0; j < 384; j++) v[j] /= s;
+  return v;
 }
 
-export const unpack = R => R.map(r => ({ n: r.n, P: r.P.map(([X, Y, t]) => ({ X, Y, t })) }));
+const zs = a => { const m = a.reduce((x, y) => x + y, 0) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length) || 1; return a.map(v => (v - m) / sd) };
+// pin layout first, whole-picture look as a smaller second opinion.
+// returns [[course, combined, layout, look], ...] best first
+export function rank(Q, refs, G, wPins = 0.9) {
+  const L = refs.map(r => layoutScore(Q, r.P));
+  const I = refs.map(r => { if (!G || !r.g) return 0; let s = 0; for (let j = 0; j < 384; j++) s += G[j] * r.g[j]; return s });
+  const zl = zs(L), zi = G ? zs(I) : I.map(() => 0), w = G ? wPins : 1;
+  const best = {};
+  refs.forEach((r, k) => { const c = w * zl[k] + (1 - w) * zi[k]; if (!(r.n in best) || c > best[r.n][0]) best[r.n] = [c, L[k], I[k]] });
+  return Object.entries(best).map(([n, v]) => [n, ...v]).sort((a, b) => b[1] - a[1]);
+}
+
+const b64 = s => { const b = atob(s), v = new Float32Array(b.length); for (let i = 0; i < b.length; i++) v[i] = ((b.charCodeAt(i) << 24) >> 24) / 127; let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n) };
+export const unpack = R => R.map(r => ({ n: r.n, P: r.P.map(([X, Y, t]) => ({ X, Y, t })), g: r.g ? b64(r.g) : null }));

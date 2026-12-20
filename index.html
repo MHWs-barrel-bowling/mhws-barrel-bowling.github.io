@@ -22,7 +22,7 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .pts{display:flex;gap:6px}
 .pt{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--dim)}
 .pt img{width:34px;height:34px}.pt b{color:var(--tx);font-size:16px;font-variant-numeric:tabular-nums}
-.tips{margin-top:10px;font-size:13px;color:var(--dim)}.tips summary img{width:18px;height:18px;vertical-align:-4px;margin:0 4px 0 2px}.tips summary{cursor:pointer;color:var(--gold);font-weight:700}.tips ul{margin:6px 0 0;padding-left:18px;line-height:1.7}
+.tips{margin-top:10px;font-size:13px;color:var(--dim)}.tips summary img{width:18px;height:18px;vertical-align:-4px;margin:0 4px 0 2px}.tips summary{cursor:pointer;color:var(--gold);font-weight:700}.tips ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;max-width:820px}.tips li{border:14px solid transparent;border-width:12px 16px;border-image:url(a/parch.png) 20 fill / 12px 16px stretch round;padding:0 4px;margin:0;color:#3a2912;font-size:13.5px;font-weight:500;line-height:1.6;text-shadow:0 1px 0 rgba(255,240,210,.35)}
 .grade{display:flex;gap:14px;margin:10px 0 0;font-size:13px;color:var(--dim)}.grade b{color:var(--gold)}
 /* finder */
 .finder{margin:22px 0 0;display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:16px;padding:16px;border-radius:14px;border:1px solid rgba(232,196,106,.35);background:linear-gradient(135deg,rgba(232,196,106,.08),rgba(232,196,106,0) 60%),var(--card)}
@@ -42,7 +42,21 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--gold2);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .why{margin:8px 0 0;font-size:13px;color:var(--dim)}
-.fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.28);font-size:13px;color:var(--tx)}.fb button{display:inline-flex;align-items:center;gap:5px;min-height:32px;border:12px solid transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;background:transparent;color:#fbf6e8;font:700 13px inherit;font-family:inherit;padding:0 2px;line-height:1;cursor:pointer;text-shadow:0 1px 0 #000}.fb button img,.fbd img{width:18px;height:18px}.fb select{min-height:36px;flex:1;min-width:180px}.fbd{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
+.fb.opts{display:grid;gap:8px;padding:10px;align-items:stretch}
+.fbq{margin:0;color:var(--tx);font-size:13.5px}
+.opt{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:4px;align-items:center;width:100%;text-align:left;min-height:64px;padding:6px 10px;border:24px solid transparent;border-width:12px;border-image:url(a/opt.png) 24 fill / 12px stretch;background:transparent;color:#f3ecd8;font:inherit;cursor:pointer}
+.opt .ck{width:27px;height:24px;background:url(a/chk0.png) 0 0/27px 24px no-repeat}
+.opt b{font-size:16px;font-weight:700;text-underline-offset:4px}
+.opt small{grid-column:1/-1;font-size:13px;color:#d9cfb6;line-height:1.45}
+.opt:hover b,.opt:focus-visible b{text-decoration:underline}
+.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opt[aria-checked=true] .ck{background-image:url(a/chk1.png)}
+.opt[aria-checked=true] b{text-decoration:underline}
+.opt[aria-checked=true] small{color:#f3ecd8}
+.opt select{grid-column:1/-1;min-height:38px;width:100%}
+.opt.dim{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.opt[aria-checked=true] .ck{animation:ckpop .22s ease-out}@keyframes ckpop{0%{transform:scale(.7)}70%{transform:scale(1.12)}100%{transform:scale(1)}}}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.28);font-size:13px;color:var(--tx)}.fb button:not(.opt){display:inline-flex;align-items:center;gap:5px;min-height:32px;border:12px solid transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;background:transparent;color:#fbf6e8;font:700 13px inherit;font-family:inherit;padding:0 2px;line-height:1;cursor:pointer;text-shadow:0 1px 0 #000}.fb button img,.fbd img{width:18px;height:18px}.fb select{min-height:36px;flex:1;min-width:180px}.fbd{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .fest{--fc:#e8c46a;--f1:rgba(232,196,106,.2);--f2:rgba(232,196,106,.04);--fl:rgba(232,196,106,.5);display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 16px 10px 12px;border-radius:10px;border:1px solid var(--fl);background:radial-gradient(120% 180% at 0% 50%,var(--f1),var(--f2) 70%),#1d1712;font-size:14px;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}.fest[hidden]{display:none}.fest img{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 6px var(--fc))}.fest span{flex:1;min-width:0}.fest b{color:var(--fc)}.fest em{font-style:normal;font-weight:700;color:var(--fc);margin-left:4px;padding:1px 8px;border-radius:999px;border:1px solid var(--fl);font-size:12.5px;white-space:nowrap}
 .fest.f-spring{--fc:#ffb3cf;--f1:rgba(255,150,190,.28);--f2:rgba(255,190,215,.05);--fl:rgba(255,170,200,.55)}
 .fest.f-summer{--fc:#ffa257;--f1:rgba(255,110,40,.3);--f2:rgba(255,170,60,.05);--fl:rgba(255,140,70,.55)}
@@ -91,7 +105,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:0 20px
 footer img{width:22px;height:22px}footer a{color:var(--gold)}
 h1{white-space:nowrap}
 @media (max-width:1180px){header{grid-template-columns:1fr;gap:14px}header .pts{margin-top:0}}
-@media (max-width:760px){header{grid-template-columns:1fr;gap:14px}header .pts{margin-top:0;display:grid;grid-template-columns:repeat(2,1fr)}.pt{justify-content:flex-start}.pt b{margin-left:auto}h1{font-size:24px;gap:8px}h1 img{width:56px;height:56px;margin:-8px 0 -8px -4px}.sub{font-size:13px}.tips ul{padding-left:16px}html,body{overflow-x:hidden}.finder{grid-template-columns:1fr}main{grid-template-columns:1fr}input{width:100%}.sp{display:none}}
+@media (max-width:760px){header{grid-template-columns:1fr;gap:14px}header .pts{margin-top:0;display:grid;grid-template-columns:repeat(2,1fr)}.pt{justify-content:flex-start}.pt b{margin-left:auto}h1{font-size:24px;gap:8px}h1 img{width:56px;height:56px;margin:-8px 0 -8px -4px}.sub{font-size:13px}.tips ul{padding:0}html,body{overflow-x:hidden}.finder{grid-template-columns:1fr}main{grid-template-columns:1fr}input{width:100%}.sp{display:none}}
 
 .card,.finder{border:22px solid transparent!important;border-radius:0;background:transparent!important;border-image:url(a/panel.png) 30 fill / 22px stretch!important;box-shadow:none}
 .card{padding:0}.finder{padding:0}
@@ -248,12 +262,23 @@ async function record(ok,actual){
     return r.ok }catch(e){ return false } }
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
-  const box=res.querySelector('.fb'); if(!box) return;
-  box.innerHTML='<span>이 코스 맞나요? 알려 주시면 인식 개선에 써요.</span><button type="button" data-ok="1"><img src="a/ok.png" alt="">맞아요</button><button type="button" data-ok="0"><img src="a/no.png" alt="">아니에요</button><small class="fbshot">답하면 스크린샷이 작게 줄여져 함께 보내져요. 화면에 닉네임이 있으면 같이 보일 수 있어요.</small>';
-  box.querySelector('[data-ok="1"]').onclick=async()=>{ res.querySelector('.alts')?.remove(); box.innerHTML='<span>기록하는 중…</span>'; const sv=await record(true,name); box.innerHTML='<span class="fbd"><img src="a/ok.png" alt="">고마워요! '+(sv?'보내 주신 내용은 확인 후 반영할게요.':'(전송에 실패했어요)')+'</span>' };
-  box.querySelector('[data-ok="0"]').onclick=()=>{
-    box.innerHTML='<label for="fbsel">실제 코스를 골라 주세요</label><select id="fbsel"><option value="">코스 선택…</option>'+optList()+'</select>';
-    const sel=box.querySelector('select'); sel.focus();
+  const box=res.querySelector('.fb'); if(!box) return; box.classList.add('opts');
+  box.setAttribute('role','radiogroup'); box.setAttribute('aria-label','이 코스 맞나요?');
+  box.innerHTML='<p class="fbq">이 코스 맞나요? 알려 주시면 인식 개선에 써요.</p>'
+    +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="1"><span class="ck"></span><b>맞아요</b><small>찾은 코스가 맞아요. 스크린샷이 작게 줄여져 함께 보내져요.</small></button>'
+    +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="0"><span class="ck"></span><b>아니에요</b><small>다른 코스예요. 실제 코스를 고르면 틀린 결과로 기록해요.</small></button>'
+    +'<p class="fbq"><small class="fbshot">화면에 닉네임이 있으면 같이 보일 수 있어요.</small></p>';
+  const yes=box.querySelector('[data-ok="1"]'), no=box.querySelector('[data-ok="0"]');
+  const pick=(on,off)=>{ on.setAttribute('aria-checked','true'); off.setAttribute('aria-checked','false'); off.classList.add('dim'); off.disabled=true };
+  yes.onclick=async()=>{ if(yes.getAttribute('aria-checked')==='true') return; pick(yes,no); res.querySelector('.alts')?.remove();
+    yes.querySelector('small').textContent='보내는 중…'; const sv=await record(true,name);
+    no.remove(); box.querySelectorAll('.fbq').forEach(p=>p.remove());
+    yes.querySelector('small').textContent=sv?'고마워요! 보내 주신 내용은 확인 후 반영할게요.':'고마워요! 전송에는 실패했어요.' };
+  no.onclick=()=>{ if(no.getAttribute('aria-checked')==='true') return; pick(no,yes);
+    const sm=no.querySelector('small'); sm.textContent='실제 코스를 골라 주세요.';
+    const sel=document.createElement('select'); sel.id='fbsel'; sel.setAttribute('aria-label','실제 코스'); sel.innerHTML='<option value="">코스 선택…</option>'+optList();
+    no.after(sel); sel.style.marginTop='-2px';
+    sel.focus();
     sel.onchange=async()=>{ const v=sel.value; if(!v) return; const sv=await record(false,v); showResult(v,'',[],'직접 고른 코스예요. '+(sv?'틀린 결과로 기록했어요, 고마워요!':'고마워요!'),false) } } }
 function showResult(name,why,alts,how,fb){
   const c=byName(name); if(!c) return; const ask=fb!==false&&canSubmit()&&LAST&&!LAST.done;
@@ -293,14 +318,15 @@ async function analyze(file){
     pins=m.findPins(P,PINS.protos);
     drawPins(pins);
     await new Promise(r=>setTimeout(r,30));
-    ranked=m.rank(pins,PINS.refs);
+    const G=await m.globalFeature(img); if(id!==runId) return;
+    ranked=m.rank(pins,PINS.refs,G);
   }catch(e){ if(id!==runId) return; console.error(e);
     res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
   if(id!==runId) return;
-  const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][1], s1=ranked[1]?ranked[1][1]:0, sure=s0>=0.55&&s0-s1>=0.05;
+  const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][2], c0=ranked[0][1], c1=ranked[1]?ranked[1][1]:-9, sure=s0>=0.5&&c0-c1>=0.5;
   const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
   LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,pins,img,done:false};
-  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%'+(sure?'로 찾았어요.':' — 비슷한 코스가 여럿이라 확실하지 않아요. 아래 후보도 확인해 주세요.');
+  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%에 화면 생김새를 더해 비교했어요.'+(sure?'':' 비슷한 코스가 여럿이라 확실하지 않으니 아래 후보도 확인해 주세요.');
   showResult(top[0],'',top.slice(1,4),how);
 }
 drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
