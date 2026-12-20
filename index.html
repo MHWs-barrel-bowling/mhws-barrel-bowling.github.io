@@ -239,7 +239,7 @@ const canSubmit=()=>!!(SUBMIT.url&&SUBMIT.key);
 function thumbOf(img){ const k=Math.min(1,640/img.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.72) }
 async function record(ok,actual){
   if(!LAST||LAST.done||!canSubmit()) return false; LAST.done=true;
-  const withShot=!!ok;
+  const withShot=true;
   try{
     const r=await fetch(SUBMIT.url+'/rest/v1/submissions',{method:'POST',headers:{apikey:SUBMIT.key,Authorization:'Bearer '+SUBMIT.key,'Content-Type':'application/json',Prefer:'return=minimal'},
       body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:'pins1'})});
@@ -247,8 +247,8 @@ async function record(ok,actual){
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
   const box=res.querySelector('.fb'); if(!box) return;
-  box.innerHTML='<span>이 코스 맞나요? 알려 주시면 인식 개선에 써요.</span><button type="button" data-ok="1"><img src="a/ok.png" alt="">맞아요</button><button type="button" data-ok="0"><img src="a/no.png" alt="">아니에요</button><small class="fbshot">맞아요를 누르면 스크린샷이 작게 줄여져 함께 보내져요. 화면에 닉네임이 있으면 같이 보일 수 있어요.</small>';
-  box.querySelector('[data-ok="1"]').onclick=async()=>{ box.innerHTML='<span>기록하는 중…</span>'; const sv=await record(true,name); box.innerHTML='<span class="fbd"><img src="a/ok.png" alt="">고마워요! '+(sv?'보내 주신 내용은 확인 후 반영할게요.':'(전송에 실패했어요)')+'</span>' };
+  box.innerHTML='<span>이 코스 맞나요? 알려 주시면 인식 개선에 써요.</span><button type="button" data-ok="1"><img src="a/ok.png" alt="">맞아요</button><button type="button" data-ok="0"><img src="a/no.png" alt="">아니에요</button><small class="fbshot">답하면 스크린샷이 작게 줄여져 함께 보내져요. 화면에 닉네임이 있으면 같이 보일 수 있어요.</small>';
+  box.querySelector('[data-ok="1"]').onclick=async()=>{ res.querySelector('.alts')?.remove(); box.innerHTML='<span>기록하는 중…</span>'; const sv=await record(true,name); box.innerHTML='<span class="fbd"><img src="a/ok.png" alt="">고마워요! '+(sv?'보내 주신 내용은 확인 후 반영할게요.':'(전송에 실패했어요)')+'</span>' };
   box.querySelector('[data-ok="0"]').onclick=()=>{
     box.innerHTML='<label for="fbsel">실제 코스를 골라 주세요</label><select id="fbsel"><option value="">코스 선택…</option>'+optList()+'</select>';
     const sel=box.querySelector('select'); sel.focus();
