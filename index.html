@@ -61,8 +61,9 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .opt:hover{border-color:var(--gold2)}
 .opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .opt[aria-checked=true]{border-color:var(--gold);background:rgba(232,196,106,.12);color:var(--gold)}
-.opt[aria-checked=true] .ck{background:var(--gold);border-color:var(--gold)}
-.opt[aria-checked=true] .ck::after{opacity:1}
+.opt[aria-checked=true] .ck::after{opacity:0}
+.opt[aria-checked=true] .ck{width:26px;height:26px;border:0;border-radius:0;background:url(a/ok.png) center/contain no-repeat}
+.opt[data-ok="0"][aria-checked=true] .ck{background-image:url(a/no.png)}
 .opt.dim{opacity:.4}
 #fbsel{min-height:40px;width:100%}
 @media (prefers-reduced-motion:no-preference){.opt[aria-checked=true] .ck{animation:ckpop .22s ease-out}@keyframes ckpop{0%{transform:scale(.7)}70%{transform:scale(1.12)}100%{transform:scale(1)}}}
