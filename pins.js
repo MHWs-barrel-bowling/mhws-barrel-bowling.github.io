@@ -83,7 +83,7 @@ export function findPins(P, protos, opts = {}) {
   }
   const cand = [];
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
-    const v = best[y * gw + x]; if (v <= th) continue;
+    const v = best[y * gw + x]; if (v <= (cls[y * gw + x] === 2 ? Math.max(th, 0.6) : th)) continue;
     let peak = true;
     for (let dy = -1; dy <= 1 && peak; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw && best[yy * gw + xx] > v) { peak = false; break } }
     if (!peak) continue;
@@ -101,7 +101,7 @@ export function findPins(P, protos, opts = {}) {
     for (const q of out) {
       const d2 = (q.X - p.X) ** 2 + (q.Y - p.Y) ** 2, Y = Math.max(p.Y, q.Y);
       if (d2 < r0 * r0) { ok = false; break }
-      if (q.t === p.t) { const r = p.t === 2 ? 0.12 + 0.15 * Y : 0.035 + 0.04 * Y * Y; if (d2 < r * r) { ok = false; break } }
+      if (q.t === p.t) { const r = p.t === 2 ? 0.12 + 0.15 * Y : 0.03 + 0.04 * Y * Y; if (d2 < r * r) { ok = false; break } }
     }
     if (ok) out.push(p);
   }
@@ -151,17 +151,63 @@ export async function globalFeature(img) {
   return v;
 }
 
+// terrain: rocks, ground and walls with the pins blanked out, pooled into a coarse grid
+export function terrainCells(P, protos, T) {
+  const { f, gh, gw, D } = P, [R, C] = T.grid, K = T.pca.length;
+  const pin = new Uint8Array(gh * gw);
+  for (let p = 0; p < gh * gw; p++) { let b = -9; for (const pr of protos) { let s = 0; for (let j = 0; j < D; j++) s += f[p * D + j] * pr[j]; if (s > b) b = s } pin[p] = b > 0.45 ? 1 : 0 }
+  const keep = new Uint8Array(gh * gw);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const p = y * gw + x, near = pin[p] || (x > 0 && pin[p - 1]) || (x < gw - 1 && pin[p + 1]) || (y > 0 && pin[p - gw]) || (y < gh - 1 && pin[p + gw]);
+    const cx = (x + .5) / gw, cy = (y + .5) / gh;
+    const hud = (cx < 0.12 && cy < 0.35) || (cx < 0.2 && cy > 0.62) || (cx > 0.86 && cy > 0.78) || (cx > 0.63 && cy < 0.14) || cy < 0.12;
+    keep[p] = near || hud ? 0 : 1;
+  }
+  const cells = [], ok = [], v = new Float32Array(D);
+  for (let a = 0; a < R; a++) for (let b = 0; b < C; b++) {
+    const y0 = Math.floor(a * gh / R), y1 = Math.floor((a + 1) * gh / R), x0 = Math.floor(b * gw / C), x1 = Math.floor((b + 1) * gw / C);
+    v.fill(0); let n = 0, tot = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { tot++; const p = y * gw + x; if (!keep[p]) continue; n++; for (let j = 0; j < D; j++) v[j] += f[p * D + j] }
+    if (!tot || n / tot < 0.3) { ok.push(0); cells.push(null); continue }
+    let s = 0; for (let j = 0; j < D; j++) s += v[j] * v[j]; s = Math.sqrt(s) || 1;
+    const w = new Float32Array(K); let s2 = 0;
+    for (let k = 0; k < K; k++) { let t = 0; const r = T.pca[k]; for (let j = 0; j < D; j++) t += (v[j] / s - T.mu[j]) * r[j]; w[k] = t; s2 += t * t }
+    s2 = Math.sqrt(s2) || 1; for (let k = 0; k < K; k++) w[k] /= s2;
+    ok.push(1); cells.push(w);
+  }
+  return { R, C, ok, cells };
+}
+function terrainOneWay(A, B, win = 3) {
+  let sum = 0, n = 0;
+  for (let a = 0; a < A.R; a++) for (let b = 0; b < A.C; b++) {
+    const va = A.cells[a * A.C + b]; if (!va) continue; let best = -9;
+    for (let c = Math.max(0, a - win); c <= Math.min(B.R - 1, a + win); c++) for (let d = Math.max(0, b - win); d <= Math.min(B.C - 1, b + win); d++) {
+      const vb = B.cells[c * B.C + d]; if (!vb) continue; let s = 0; for (let k = 0; k < va.length; k++) s += va[k] * vb[k]; if (s > best) best = s;
+    }
+    if (best > -9) { sum += best; n++ }
+  }
+  return n ? sum / n : 0;
+}
+export const terrainScore = (A, B) => (A && B) ? 0.5 * (terrainOneWay(A, B) + terrainOneWay(B, A)) : 0;
+
 const zs = a => { const m = a.reduce((x, y) => x + y, 0) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length) || 1; return a.map(v => (v - m) / sd) };
-// pin layout first, whole-picture look as a smaller second opinion.
-// returns [[course, combined, layout, look], ...] best first
-export function rank(Q, refs, G, wPins = 0.9) {
+// pin layout first; terrain (rocks and ground) and the overall look as second opinions.
+// returns [[course, combined, layout, terrain, look], ...] best first
+export function rank(Q, refs, G, Tq, W = [0.7, 0.2, 0.1]) {
   const L = refs.map(r => layoutScore(Q, r.P));
+  const Te = refs.map(r => terrainScore(Tq, r.t));
   const I = refs.map(r => { if (!G || !r.g) return 0; let s = 0; for (let j = 0; j < 384; j++) s += G[j] * r.g[j]; return s });
-  const zl = zs(L), zi = G ? zs(I) : I.map(() => 0), w = G ? wPins : 1;
+  const zl = zs(L), zt = Tq ? zs(Te) : Te.map(() => 0), zi = G ? zs(I) : I.map(() => 0);
   const best = {};
-  refs.forEach((r, k) => { const c = w * zl[k] + (1 - w) * zi[k]; if (!(r.n in best) || c > best[r.n][0]) best[r.n] = [c, L[k], I[k]] });
+  refs.forEach((r, k) => { const c = W[0] * zl[k] + W[1] * zt[k] + W[2] * zi[k]; if (!(r.n in best) || c > best[r.n][0]) best[r.n] = [c, L[k], Te[k], I[k]] });
   return Object.entries(best).map(([n, v]) => [n, ...v]).sort((a, b) => b[1] - a[1]);
 }
 
-const b64 = s => { const b = atob(s), v = new Float32Array(b.length); for (let i = 0; i < b.length; i++) v[i] = ((b.charCodeAt(i) << 24) >> 24) / 127; let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n) };
-export const unpack = R => R.map(r => ({ n: r.n, P: r.P.map(([X, Y, t]) => ({ X, Y, t })), g: r.g ? b64(r.g) : null }));
+const i8 = s => { const b = atob(s), v = new Float32Array(b.length); for (let i = 0; i < b.length; i++) v[i] = ((b.charCodeAt(i) << 24) >> 24) / 127; return v };
+const unit = v => { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n) };
+function unpackTerr(r, T) {
+  if (!r.tm || !T) return null; const K = T.pca.length, raw = i8(r.t), cells = []; let k = 0;
+  for (const ch of r.tm) { if (ch === '1') { cells.push(unit(raw.slice(k * K, (k + 1) * K))); k++ } else cells.push(null) }
+  return { R: T.grid[0], C: T.grid[1], cells };
+}
+export const unpack = (R, T) => R.map(r => ({ n: r.n, P: r.P.map(([X, Y, t]) => ({ X, Y, t })), g: r.g ? unit(i8(r.g)) : null, t: unpackTerr(r, T) }));

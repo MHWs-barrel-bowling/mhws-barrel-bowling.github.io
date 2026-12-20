@@ -292,7 +292,7 @@ function showResult(name,why,alts,how,fb){
 function reset(){ runId++; LAST=null; drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
 let PINS=null, MATCH=null;
-async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); PINS={protos:r.protos,refs:m.unpack(r.refs)} } return m }
+async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); PINS={protos:r.protos,terr:r.terr,refs:m.unpack(r.refs,r.terr)} } return m }
 function drawPins(pins){
   const sh=drop.querySelector('.shot'); if(!sh) return; drop.querySelector('.pinlayer')?.remove();
   const box=document.createElement('div'); box.className='pinlayer';
@@ -319,14 +319,15 @@ async function analyze(file){
     drawPins(pins);
     await new Promise(r=>setTimeout(r,30));
     const G=await m.globalFeature(img); if(id!==runId) return;
-    ranked=m.rank(pins,PINS.refs,G);
+    const Tq=PINS.terr?m.terrainCells(P,PINS.protos,PINS.terr):null;
+    ranked=m.rank(pins,PINS.refs,G,Tq);
   }catch(e){ if(id!==runId) return; console.error(e);
     res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
   if(id!==runId) return;
   const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][2], c0=ranked[0][1], c1=ranked[1]?ranked[1][1]:-9, sure=s0>=0.5&&c0-c1>=0.5;
   const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
   LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,pins,img,done:false};
-  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%에 화면 생김새를 더해 비교했어요.'+(sure?'':' 비슷한 코스가 여럿이라 확실하지 않으니 아래 후보도 확인해 주세요.');
+  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%에 바위·지형 생김새를 더해 비교했어요.'+(sure?'':' 비슷한 코스가 여럿이라 확실하지 않으니 아래 후보도 확인해 주세요.');
   showResult(top[0],'',top.slice(1,4),how);
 }
 drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
