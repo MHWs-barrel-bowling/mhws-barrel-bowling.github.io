@@ -296,7 +296,11 @@ function showResult(name,why,alts,how,fb){
 function reset(){ runId++; LAST=null; busy(false); drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
 let PINS=null, MATCH=null;
-async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); PINS={protos:r.protos,terr:r.terr,refs:m.unpack(r.refs,r.terr)} } return m }
+async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); let refs=r.refs;
+    // 관리 페이지에서 저장한 최신 기준 데이터를 먼저 쓰고, 안 되면 저장된 파일로
+    try{ const q=await fetch(SUBMIT.url+'/rest/v1/refs?select=course,feat&active=eq.true&feat=not.is.null',{headers:{apikey:SUBMIT.key,Authorization:'Bearer '+SUBMIT.key}});
+      if(q.ok){ const rows=await q.json(); if(Array.isArray(rows)&&rows.length) refs=rows.map(x=>({n:x.course,...x.feat})) } }catch(e){}
+    PINS={protos:r.protos,terr:r.terr,refs:m.unpack(refs,r.terr)} } return m }
 function drawPins(pins){
   const sh=drop.querySelector('.shot'); if(!sh) return; drop.querySelector('.pinlayer')?.remove();
   const box=document.createElement('div'); box.className='pinlayer';

@@ -17,7 +17,7 @@ export function loadModel(onProgress) {
 
 const PW = 896, PS = 14;
 // letterbox (black bars) top and bottom are cut off first
-function trimBox(img) {
+export function trimBox(img) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
   const c = document.createElement('canvas'); c.width = 64; c.height = 128;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 64, 128);
@@ -211,3 +211,23 @@ function unpackTerr(r, T) {
   return { R: T.grid[0], C: T.grid[1], cells };
 }
 export const unpack = (R, T) => R.map(r => ({ n: r.n, P: r.P.map(([X, Y, t]) => ({ X, Y, t })), g: r.g ? unit(i8(r.g)) : null, t: unpackTerr(r, T) }));
+
+// ---- for the admin page: build a reference entry from a screenshot and its pins ----
+const b64i8 = v => { const a = new Int8Array(v.length); for (let i = 0; i < v.length; i++) a[i] = Math.max(-127, Math.min(127, Math.round(v[i] * 127))); let s = ''; const u = new Uint8Array(a.buffer); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s) };
+// pins given as image-relative {x, y, t}; returns the record the site's matcher reads
+export async function refFeature(img, pins, protos, T) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, box = trimBox(img), ar = box.w / box.h;
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const P = pins.map(p => [r4(((p.x * W - box.x) / box.w - 0.5) * ar), r4((p.y * H - box.y) / box.h), p.t | 0]);
+  const PF = await patchFeatures(img);
+  const G = await globalFeature(img); let mx = 0; for (const v of G) mx = Math.max(mx, Math.abs(v));
+  const tc = terrainCells(PF, protos, T); const cells = tc.cells.filter(Boolean), flat = new Float32Array(cells.length * (cells[0] ? cells[0].length : 0));
+  cells.forEach((c, i) => flat.set(c, i * c.length));
+  return { P, g: b64i8(G.map(v => v / (mx || 1))), tm: tc.ok.join(''), t: b64i8(flat) };
+}
+// automatic pins for a new screenshot, image-relative {x, y, t}
+export async function detectImagePins(img, protos) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, box = trimBox(img);
+  const PF = await patchFeatures(img);
+  return findPins(PF, protos).map(p => ({ x: Math.round((box.x + p.px * box.w) / W * 1e4) / 1e4, y: Math.round((box.y + p.py * box.h) / H * 1e4) / 1e4, t: p.t }));
+}
