@@ -37,6 +37,12 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .drop .tip{margin-top:4px;padding:3px 12px;border-radius:999px;border:1px solid var(--gold2);color:var(--gold);font-size:12.5px;font-weight:700}
 .drop.on{border-style:solid;background:rgba(232,196,106,.12)}
 .drop .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0a07}
+.drop{overflow:hidden}
+.drop.busy .shot{filter:brightness(.7)}
+.drop.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:35%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(232,196,106,0),rgba(232,196,106,.28) 70%,rgba(255,236,170,.75) 100%);animation:scan 1.3s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(290%)}}
+.drop .busytag{position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(10,7,4,.8);color:#f3ecd8;font-size:13px;font-weight:700;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.drop.busy::after{animation:none;opacity:.5;top:auto;bottom:0;height:100%}}
 .drop:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .fh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px}
 .fh img{width:44px;height:44px;margin:-6px 0}
@@ -285,7 +291,7 @@ function showResult(name,why,alts,how,fb){
   if(ask) fbBar(name);
   res.querySelectorAll('.alts button').forEach(b=>b.onclick=async()=>{ const v=b.dataset.n; const sv=await record(false,v); showResult(v,'',[name,...alts.filter(x=>x!==v)].slice(0,4),'직접 고른 코스예요.'+(sv?' 틀린 결과로 기록했어요, 고마워요!':''),false) });
   document.getElementById('clr').onclick=reset }
-function reset(){ runId++; LAST=null; drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
+function reset(){ runId++; LAST=null; busy(false); drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
 let PINS=null, MATCH=null;
 async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ const r=await (await fetch('pins.json')).json(); PINS={protos:r.protos,terr:r.terr,refs:m.unpack(r.refs,r.terr)} } return m }
@@ -299,12 +305,21 @@ function drawPins(pins){
   drop.append(box) }
 // 인식 모델은 사이트에 들어오면 미리 받아 둔다
 setTimeout(()=>{ matcher().then(m=>m.loadModel()).catch(()=>{}) },800);
+const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+function busy(on){ drop.classList.toggle('busy',on); drop.querySelector('.busytag')?.remove();
+  if(on){ const t=document.createElement('span'); t.className='busytag'; t.innerHTML='<span class="spin"></span>이미지 분석 중…'; drop.append(t) } }
 async function analyze(file){
   if(!file||!file.type.startsWith('image/')) return; const id=++runId;
-  const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode().catch(()=>{});
-  if(!img.naturalWidth){ res.innerHTML='<p class="msg">이미지를 읽지 못했어요. 다른 파일로 해 주세요.</p>'; return }
-  drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); const sh=img.cloneNode(); sh.className='shot'; sh.alt='올린 스크린샷'; drop.append(sh); drop.classList.add('on');
+  const url=URL.createObjectURL(file);
+  // 바로 반응: 사진을 먼저 보여 주고 분석 표시를 띄운 뒤 무거운 작업을 시작한다
+  drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove();
+  const sh=new Image(); sh.className='shot'; sh.alt='올린 스크린샷'; sh.src=url; drop.append(sh); drop.classList.add('on'); busy(true);
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">분석 중</h2><p class="msg"><span class="spin"></span><span id="st">이미지 분석 중…</span></p>';
+  const r=drop.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) drop.scrollIntoView({block:'center',behavior:'smooth'});
+  await nextPaint(); if(id!==runId) return;
+  const img=new Image(); img.src=url; await img.decode().catch(()=>{}); if(id!==runId) return;
+  if(!img.naturalWidth){ busy(false); res.innerHTML='<p class="msg">이미지를 읽지 못했어요. 다른 파일로 해 주세요.</p>'; return }
+  await nextPaint(); if(id!==runId) return;
   const st=t=>{ const el=document.getElementById('st'); if(el&&id===runId) el.textContent=t };
   let ranked, pins;
   try{
@@ -318,8 +333,8 @@ async function analyze(file){
     const Tq=PINS.terr?m.terrainCells(P,PINS.protos,PINS.terr):null;
     ranked=m.rank(pins,PINS.refs,G,Tq);
   }catch(e){ if(id!==runId) return; console.error(e);
-    res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
-  if(id!==runId) return;
+    busy(false); res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
+  if(id!==runId) return; busy(false);
   const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][2], c0=ranked[0][1], c1=ranked[1]?ranked[1][1]:-9, sure=s0>=0.5&&c0-c1>=0.5;
   const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
   LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,pins,img,done:false};
