@@ -32,6 +32,7 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .drop{position:relative;aspect-ratio:16/9;border:1.5px dashed var(--gold2);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--dim);font-size:13px;text-align:center;overflow:hidden;background:rgba(0,0,0,.2)}
 .drop img.ph{width:54px;height:54px;opacity:.85}
 .drop b{color:var(--tx);font-size:15px}
+.drop .tip{margin-top:4px;padding:3px 12px;border-radius:999px;border:1px solid var(--gold2);color:var(--gold);font-size:12.5px;font-weight:700}
 .drop.on{border-style:solid;background:rgba(232,196,106,.12)}
 .drop .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0a07}
 .drop:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -136,7 +137,7 @@ ol li{background:rgba(0,0,0,.28)}
 <div class="fest" id="fest" hidden></div>
 <section class="finder" aria-label="스크린샷으로 코스 찾기">
 <div class="dl"><div class="drop" id="drop" tabindex="0" role="button" aria-label="인게임 스크린샷 올리기">
-<img class="ph" src="a/img.png" alt=""><b>인게임 스크린샷 넣기</b><span class="pc">눌러서 고르거나, 끌어다 놓거나, 붙여넣기(Ctrl+V)</span><span class="mo">눌러서 앨범에서 고르기</span>
+<img class="ph" src="a/img.png" alt=""><b>인게임 스크린샷 넣기</b><span class="pc">눌러서 고르거나, 끌어다 놓거나, 붙여넣기(Ctrl+V)</span><span class="mo">눌러서 앨범에서 고르기</span><span class="tip">던지기 시작 위치에서 정면으로 찍어 주세요</span>
 <input id="file" type="file" accept="image/*" hidden>
 </div>
 <button type="button" class="camb" id="camb"><img src="a/cam.png" alt="">카메라로 바로 찍기</button><input id="camin" type="file" accept="image/*" capture="environment" hidden></div>
