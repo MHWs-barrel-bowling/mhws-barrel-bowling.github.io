@@ -143,6 +143,7 @@ ol li{background:rgba(0,0,0,.28)}
 @media (max-width:760px){.bar>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px}
 .bar .chip,.bar .chip[aria-pressed=true]{width:100%;min-height:44px;height:44px;padding:0 4px;line-height:1.2;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
 .bar .chip[aria-pressed=true]{padding:0}.bar .chip .cs{font-size:11px;font-weight:500;opacity:.8}}
+.fbq small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
@@ -282,7 +283,7 @@ async function record(ok,actual){
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
   const box=res.querySelector('.fb'); if(!box) return; box.classList.add('opts');
-  box.innerHTML='<p class="fbq">이 코스 맞나요? 알려 주시면 인식 개선에 써요.</p>'
+  box.innerHTML='<p class="fbq">이 코스 맞나요? 알려 주시면 인식 개선에 써요.<small>확인 후 사진은 지우고 인식용 숫자만 남겨요.</small></p>'
     +'<div class="fbrow" role="radiogroup" aria-label="이 코스 맞나요?"><button type="button" class="opt" role="radio" aria-checked="false" data-ok="1"><span class="ck"></span>맞아요</button>'
     +'<button type="button" class="opt" role="radio" aria-checked="false" data-ok="0"><span class="ck"></span>아니에요</button></div>';
   const q=box.querySelector('.fbq'), yes=box.querySelector('[data-ok="1"]'), no=box.querySelector('[data-ok="0"]');
