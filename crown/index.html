@@ -22,8 +22,8 @@ input[type=text]{height:46px;padding:0 12px;border-radius:10px;border:1px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 관리 페이지 안에 들어갈 때: 위쪽 화면 전환은 관리 페이지 탭이 맡는다 */
-html.embed .modebar{display:none}
-html.embed .qview,html.embed .app{height:calc(100dvh - 66px)}
+html.embed .modebar,html.embed .top{display:none}
+@media (min-width:901px){html.embed .qview,html.embed .app{height:100dvh}}
 </style>
 </head>
 <body>
