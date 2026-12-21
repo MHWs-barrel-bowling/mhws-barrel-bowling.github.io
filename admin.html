@@ -191,7 +191,7 @@ function refCard(r,showCourse){ const n=[0,1,2].map(k=>(r.pins||[]).filter(p=>(p
    +'<div class="body">'+(showCourse?'<div class="row"><b>'+esc(NAME[r.course]||r.course)+'</b></div>':'')
    +'<div class="row"><span>'+esc(KIND[r.kind]||r.kind||'')+'</span><span>소형 '+n[0]+' · 중형 '+n[1]+' · 토템 '+n[2]+'</span></div>'
    +'<div class="row"><span>추가 '+when(r.added)+'</span>'+(isNew(r)?'':'<span>수정 '+when(r.updated)+'</span>')+'</div>'
-   +'<div class="acts"><button type="button" data-a="edit">핀 편집</button><button type="button" class="no" data-a="del">삭제</button></div></div></article>' }
+   +'<div class="acts">'+(isNew(r)&&r.tm?'<button type="button" class="ok" data-a="pass" title="핀이 이미 정확하면 수정한 것으로 처리해요">이대로 통과</button>':'')+'<button type="button" data-a="edit">핀 편집</button><button type="button" class="no" data-a="del">삭제</button></div></div></article>' }
 async function renderRefs(){
   const pool=NEWONLY?REFS.filter(isNew):REFS, cnt={}; for(const r of pool) cnt[r.course]=(cnt[r.course]||0)+1;
   $('newcnt').textContent=REFS.filter(isNew).length+'장';
@@ -244,6 +244,7 @@ $('file').addEventListener('change',async e=>{ const files=[...e.target.files]; 
   await reload(); const r=REFS.find(x=>x.id===last); if(r) openEditor({...r,img:IMG[r.id]},'ref') });
 $('rgrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const r=REFS.find(x=>x.id===b.closest('.card').dataset.id); if(!r) return;
   if(b.dataset.a==='edit') openEditor({...r,img:IMG[r.id]},'ref');
+  else if(b.dataset.a==='pass'){ b.disabled=true; work('확인 처리 중…',async()=>{ const now=new Date().toISOString(); const q=await sb.from('refs').update({updated:now}).eq('id',r.id); if(q.error) throw q.error; r.updated=now; renderRefs(); flash('수정 완료로 처리했어요.') }).catch(()=>{ b.disabled=false }) }
   else ask('이 기준 사진을 지울까요? 사이트 인식에서도 바로 빠져요.','삭제',()=>work('지우는 중…',async()=>{ const q=await sb.from('refs').delete().eq('id',r.id); if(q.error) throw q.error; if(r.kind==='sub') await sb.from('submissions').update({status:'pending'}).eq('id',+r.id.slice(1)); delete IMG[r.id]; await reload(); flash('지웠어요.') })) });
 
 // ---------- 핀 편집기 ----------
@@ -256,6 +257,7 @@ function openEditor(r,kind){ if(!r.img){ flash('사진을 아직 불러오지 �
   $('edt').textContent=kind==='sub'?'제보 #'+r.id+' 핀 편집':'핀 편집 · '+(NAME[r.course]||r.course);
   $('edcourse').innerHTML=COURSES.map(([k,v])=>'<option value="'+esc(k)+'"'+(k===r.course?' selected':'')+'>'+esc(v)+'</option>').join('');
   $('edapprove').hidden=kind!=='sub';
+  $('edsave').textContent=kind==='ref'&&isNew(r)?'저장 (그대로면 통과)':'저장';
   const i=CUR.kind===kind?CUR.ids.indexOf(r.id):-1; $('edprev').disabled=i<=0; $('ednext').disabled=i<0||i>=CUR.ids.length-1;
   $('edimg').src=r.img; setMode(MODE==='del'||/^[012]$/.test(MODE)?MODE:'move'); drawEd(); $('ed').hidden=false }
 function setMode(m){ MODE=m; for(const b of document.querySelectorAll('.tools [data-m]')) b.setAttribute('aria-pressed',String(b.dataset.m===m));
@@ -290,13 +292,14 @@ async function saveEd(E,course){
     const s=SUBS.find(x=>x.id===E.id); if(s){ s.pins=E.pins.map(p=>[0,0,p.t,p.x,p.y]); s.actual=course; s.edited=now } }
   else { const feat=await computeFeat(E.img,E.pins); const q=await sb.from('refs').update({pins:E.pins,course,feat,updated:now}).eq('id',E.id); if(q.error) throw q.error;
     const r=REFS.find(x=>x.id===E.id); if(r){ r.pins=E.pins; r.course=course; r.updated=now; r.tm=feat.tm } } }
+async function markSeen(id){ const r=REFS.find(x=>x.id===id); if(!r||!isNew(r)) return; const now=new Date().toISOString(); const q=await sb.from('refs').update({updated:now}).eq('id',id); if(!q.error) r.updated=now }
 async function saveAndClose(){ const E=ED, course=$('edcourse').value, changed=dirty(); $('ed').hidden=true; ED=null;
-  if(!changed){ render(); return }
+  if(!changed){ if(E.kind==='ref') await markSeen(E.id); render(); return }
   await work(E.kind==='sub'?'제보 저장 중…':'저장하고 인식 데이터 계산 중…',()=>saveEd(E,course)).catch(()=>{}); render(); flash(E.kind==='sub'?'저장했어요.':'저장했어요. 사이트 인식에 반영됐어요.') }
 $('edsave').onclick=saveAndClose;
 async function step(d){ if(!ED) return; const i=CUR.ids.indexOf(ED.id), j=i+d; if(i<0||j<0||j>=CUR.ids.length) return;
   const E=ED, course=$('edcourse').value, changed=dirty();
-  if(changed){ try{ await work('저장 중…',()=>saveEd(E,course)) }catch(e){ return } }
+  if(changed){ try{ await work('저장 중…',()=>saveEd(E,course)) }catch(e){ return } } else if(E.kind==='ref') await markSeen(E.id);
   const id=CUR.ids[j];
   if(E.kind==='sub'){ const s=SUBS.find(x=>x.id===id); const im=await loadImg(s.thumb); openEditor({id:s.id,img:s.thumb,w:im.naturalWidth,h:im.naturalHeight,course:s.actual,pins:subPins(s)},'sub') }
   else { await images([id]); const r=REFS.find(x=>x.id===id); openEditor({...r,img:IMG[id]},'ref') }
