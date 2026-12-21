@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark">
-<title>나무통 관리</title>
+<title>관리 페이지</title>
 <link rel="icon" type="image/png" href="a/favicon-32.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <script src="admin-courses.js"></script>
@@ -121,12 +121,13 @@ header .me{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(-
 </section>
 
 <div class="wrap" id="app" hidden>
-<header><h1>나무통 관리</h1><div class="me"><span id="who"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">사이트로</a><button class="btn" id="logout" type="button">로그아웃</button></div></header>
-<nav class="views" id="views" role="tablist" aria-label="관리 화면"><button type="button" role="tab" data-v="refs" aria-pressed="true">기준 사진 <span id="vc1"></span></button><button type="button" role="tab" data-v="subs" aria-pressed="false">제보 검토 <span id="vc2"></span></button></nav>
+<header><h1>관리 페이지</h1><div class="me"><span id="who"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">사이트로</a><button class="btn" id="logout" type="button">로그아웃</button></div></header>
+<nav class="views" id="views" role="tablist" aria-label="관리 화면"><button type="button" role="tab" data-v="refs" aria-pressed="true">기준 사진 <span id="vc1"></span></button><button type="button" role="tab" data-v="subs" aria-pressed="false">제보 검토 <span id="vc2"></span></button><button type="button" role="tab" data-v="crown" aria-pressed="false">금관 목록</button></nav>
 <div class="status" id="status" hidden></div>
 <div class="legend"><span><img src="a/pin_s.png" alt="">소형 핀</span><span><img src="a/pin_m.png" alt="">중형 핀</span><span><img src="a/pin_l.png" alt="">고양이 토템</span><span>저장하면 사이트 인식에 바로 반영돼요.</span></div>
 <div class="filters" id="filters"><div class="seg" role="group" aria-label="정렬"><button type="button" data-o="course" aria-pressed="true">코스별</button><button type="button" data-o="added" aria-pressed="false">추가순</button></div><button type="button" class="ckb" id="newonly" role="checkbox" aria-checked="false"><i></i><span>수정 안 한 새 스크린샷만</span><small id="newcnt"></small></button></div>
 <section id="refs" class="refview"><div class="cwrap"><input id="csearch" type="search" placeholder="코스 검색 (예: 겨울 3, 18)" aria-label="코스 검색"><nav class="clist" id="clist" aria-label="코스 목록"></nav></div><div><div class="chead" id="chead"></div><div class="grid" id="rgrid"><div class="empty">불러오는 중…</div></div></div></section>
+<section id="crown" hidden><iframe id="crownf" title="보유 금관퀘 목록 생성기" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--line);border-radius:12px;background:#0d0a07"></iframe><p class="hint" style="margin-top:8px"><a href="crown/" target="_blank" style="color:var(--gold)">새 탭에서 크게 열기</a></p></section>
 <section id="subs" hidden><div class="tabs" id="stabs"></div><div class="grid" id="sgrid"></div></section>
 <div class="tools-row"><span>처음 한 번만:</span><button class="btn" id="impbtn" type="button">기존 데이터 불러오기</button><input type="file" id="impfile" accept=".json,application/json" hidden></div>
 </div>
@@ -229,7 +230,9 @@ function renderSubs(){
 }
 
 // ---------- 기준 사진 동작 ----------
-$('views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; VIEW=b.dataset.v; for(const x of $('views').children) x.setAttribute('aria-pressed',String(x===b)); $('refs').hidden=VIEW!=='refs'; $('filters').hidden=VIEW!=='refs'; $('subs').hidden=VIEW!=='subs'; render() });
+$('views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; VIEW=b.dataset.v; for(const x of $('views').children) x.setAttribute('aria-pressed',String(x===b)); $('refs').hidden=VIEW!=='refs'; $('filters').hidden=VIEW!=='refs'; $('subs').hidden=VIEW!=='subs'; $('crown').hidden=VIEW!=='crown';
+  document.querySelector('.legend').hidden=VIEW==='crown'; document.querySelector('.tools-row').hidden=VIEW==='crown';
+  if(VIEW==='crown'){ if(!$('crownf').src) $('crownf').src='crown/'; return } render() });
 $('filters').addEventListener('click',e=>{ const o=e.target.closest('[data-o]'); if(o){ ORDER=o.dataset.o; renderRefs(); return } if(e.target.closest('#newonly')){ NEWONLY=!NEWONLY; renderRefs() } });
 $('clist').addEventListener('click',e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; COURSE=b.dataset.c; renderRefs() });
 $('chead').addEventListener('click',e=>{ if(e.target.id==='addbtn') $('file').click() });
@@ -347,8 +350,9 @@ $('impfile').addEventListener('change',async e=>{ const f=e.target.files[0]; e.t
       let q=await sb.from('refs').upsert(part.map(({img,...r})=>r)); if(q.error) throw q.error;
       q=await sb.from('ref_images').upsert(part.map(r=>({id:r.id,data:r.img}))); if(q.error) throw q.error;
       n+=part.length; status('기존 데이터를 불러오는 중… '+n+'/'+J.refs.length) }
+    if(J.crown){ const q=await sb.from('crown_board').upsert({id:'board/main',data:J.crown,updated:new Date().toISOString()}); if(q.error) throw q.error }
     for(const [st,ids] of Object.entries(J.subStatus||{})) if(ids.length){ const q=await sb.from('submissions').update({status:st}).in('id',ids); if(q.error) throw q.error }
-    await reload(); flash('기준 사진 '+n+'장을 불러왔어요.') }).catch(()=>{}) });
+    await reload(); flash('기준 사진 '+n+'장'+(J.crown?'과 금관 목록':'')+'을 불러왔어요.') }).catch(()=>{}) });
 
 // ---------- 코스 검색 ----------
 function cmatch(v,k,q){ const toks=q.trim().split(/\s+/).filter(Boolean); if(!toks.length) return true; const name=v+' '+k;
