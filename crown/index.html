@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex">
-<script>if(window.self!==window.top) document.documentElement.classList.add('embed')</script>
+<script>if(window.self!==window.top||/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>보유 금관퀘 목록 생성기</title>
@@ -24,6 +24,14 @@ input[type=text]{height:46px;padding:0 12px;border-radius:10px;border:1px solid 
 /* 관리 페이지 안에 들어갈 때: 위쪽 화면 전환은 관리 페이지 탭이 맡는다 */
 html.embed .modebar,html.embed .top{display:none}
 @media (min-width:901px){html.embed .qview,html.embed .app{height:100dvh}}
+
+/* 몬스터 정보: 아이콘을 줄이고 옆으로 놓아 세로를 압축, 왕관·퀘스트 수는 여기선 숨김 */
+.ihead{flex-direction:row!important;align-items:center;gap:14px;padding:8px 14px!important;margin-bottom:10px}
+.ihead .iic{width:96px!important;height:96px!important}
+.ihead .inm{align-self:stretch;flex:1;display:flex;align-items:center;text-align:left;margin:0;padding:0;background:none!important;border:0!important}.ihead .inm::before,.ihead .inm::after{display:none!important}
+.ihead small{display:none!important}
+/* 퀘스트 관리: 몬스터 칸을 스크롤 없이 한 화면에 */
+@media (min-width:901px){ .qgrid.fit{overflow:hidden} .qgrid.fit .qg{width:104px;height:104px;zoom:var(--qk,1)} }
 </style>
 </head>
 <body>
@@ -1029,7 +1037,7 @@ function renderInfo(){ const box=$('infoBody'); if(!box) return; const m=S.cells
   if(!m){ box.innerHTML='<p class="note">미리보기에서 몬스터를 누르면 속성 약점이 나와요.</p>'; return }
   const f=minfoOf(m), ev=evOf(m), qs=(S.quests||[]).filter(q=>q.targets.some(x=>x.mid===m.id)).length;
   const chip=s=>s.split('·').map(x=>'<span class="chip el-'+x+'">'+x+'</span>').join('');
-  const isz=matchMedia('(max-width:900px),(max-height:1000px)').matches?170:230; box.innerHTML='<div class="ihead"><span class="iic" style="'+iconBox(m,isz).replace(/"/g,'&quot;')+'"></span><div class="inm"><b>'+m.name.replace(/</g,'&lt;')+'</b><small>'+(m.na?'<span class="ina">사이즈 고정</span>':'<span class="icr">'+(EM(m)?'<img class="s" src="a/cs_c.png" alt="최소 금관 있음" title="최소 금관 있음">':ev&&ev.mini?'<img class="s" data-ev="s" src="'+EVURL.s+'" alt="최소 확정퀘 있음" title="최소 금관 확정퀘 있음">':'<img class="s gh" src="a/cs_c.png" alt="최소 금관 없음" title="최소 금관 없음">')+(EG(m)?'<img class="l" src="a/cl_c.png" alt="최대 금관 있음" title="최대 금관 있음">':ev&&ev.giant?'<img class="l" data-ev="l" src="'+EVURL.l+'" alt="최대 확정퀘 있음" title="최대 금관 확정퀘 있음">':'<img class="l gh" src="a/cl_c.png" alt="최대 금관 없음" title="최대 금관 없음">')+'</span>')+(qs?'<span class="iqs" title="저장된 퀘스트 '+qs+'개"><img src="a/i_slay.png" alt="저장된 퀘스트">'+qs+'</span>':'')+'</small></div></div>'
+  const isz=96; box.innerHTML='<div class="ihead"><span class="iic" style="'+iconBox(m,isz).replace(/"/g,'&quot;')+'"></span><div class="inm"><b>'+m.name.replace(/</g,'&lt;')+'</b><small>'+(m.na?'<span class="ina">사이즈 고정</span>':'<span class="icr">'+(EM(m)?'<img class="s" src="a/cs_c.png" alt="최소 금관 있음" title="최소 금관 있음">':ev&&ev.mini?'<img class="s" data-ev="s" src="'+EVURL.s+'" alt="최소 확정퀘 있음" title="최소 금관 확정퀘 있음">':'<img class="s gh" src="a/cs_c.png" alt="최소 금관 없음" title="최소 금관 없음">')+(EG(m)?'<img class="l" src="a/cl_c.png" alt="최대 금관 있음" title="최대 금관 있음">':ev&&ev.giant?'<img class="l" data-ev="l" src="'+EVURL.l+'" alt="최대 확정퀘 있음" title="최대 금관 확정퀘 있음">':'<img class="l gh" src="a/cl_c.png" alt="최대 금관 없음" title="최대 금관 없음">')+'</span>')+(qs?'<span class="iqs" title="저장된 퀘스트 '+qs+'개"><img src="a/i_slay.png" alt="저장된 퀘스트">'+qs+'</span>':'')+'</small></div></div>'
    +(wkOf(m)?wkHtml(wkOf(m)):'')
    +(wkOf(m)?'':'<p class="note">이 몬스터의 육질 정보가 아직 없어요.</p>')
    +(ev?'<div class="iev"><b>금관 확정 퀘스트</b>'+(ev.mini?'<p><img class="s" data-ev="s" src="'+EVURL.s+'" alt="최소">'+evQ(ev.mini)+'</p>':'')+(ev.giant?'<p><img class="l" data-ev="l" src="'+EVURL.l+'" alt="최대">'+evQ(ev.giant)+'</p>':'')+'</div>':'')
@@ -1623,6 +1631,18 @@ $('fJson').onchange=async e=>{
   },e=>{ clearTimeout(t); loaded=true; sync('실시간 연동이 끊겼어요 — 새로고침하면 다시 연결돼요','err') });
 })();
 }
+</script>
+
+<script>
+// 퀘스트 관리 오른쪽 몬스터 칸 크기를 남은 공간에 맞춰 모두 보이게 조절
+(function(){ const fit=()=>{ const g=document.getElementById('qGrid'); if(!g||!g.offsetParent||innerWidth<=900){ if(g){ g.classList.remove('fit'); g.style.gridTemplateColumns=''; g.style.gridAutoRows='' } return }
+    const n=g.querySelectorAll(':scope>.qg').length; if(!n) return; const gap=8, cs=getComputedStyle(g), w=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), h=g.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    let best=40,bc=1; for(let sz=140;sz>=36;sz--){ const cols=Math.max(1,Math.floor((w+gap)/(sz+gap))), rows=Math.ceil(n/cols); if(rows*(sz+gap)-gap<=h){ best=sz; bc=cols; break } }
+    g.classList.add('fit'); g.style.setProperty('--qk',(best/104).toFixed(4)); g.style.gridTemplateColumns='repeat('+bc+','+best+'px)'; g.style.gridAutoRows=best+'px'; g.style.justifyContent='center' };
+  let t=0; const later=()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(fit) };
+  addEventListener('resize',later); addEventListener('load',later);
+  const start=()=>{ const g=document.getElementById('qGrid'); if(!g) return setTimeout(start,300); new MutationObserver(later).observe(g,{childList:true}); new ResizeObserver(later).observe(g); later() }; start();
+})();
 </script>
 </body>
 </html>

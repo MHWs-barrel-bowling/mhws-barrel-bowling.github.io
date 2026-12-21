@@ -300,7 +300,7 @@ $('cmenu').addEventListener('toggle',()=>{ if(!$('cmenu').open) return; const d=
 setInterval(()=>{ if($('crown').hidden) return; const d=cdoc(); if(!d) return; const sy=d.getElementById('sync'), u=d.getElementById('bUndo'), r=d.getElementById('bRedo');
   if(sy){ $('csync').textContent=sy.textContent; $('csync').dataset.s=sy.dataset.s||'' } if(u) $('cUndo').disabled=u.disabled; if(r) $('cRedo').disabled=r.disabled },400);
 function crownMode(m){ const f=$('crownf'); const go=()=>{ const d=f.contentDocument, b=d&&d.getElementById(m==='quest'?'mQuest':'mImg'); if(b) b.click(); else setTimeout(go,200) };
-  if(!f.src){ f.addEventListener('load',()=>setTimeout(go,50),{once:true}); f.src='crown/' } else go() }
+  if(!f.src){ f.addEventListener('load',()=>setTimeout(go,50),{once:true}); f.src='crown/?embed=1&v='+Date.now() } else go() }
 $('filters').addEventListener('click',e=>{ const o=e.target.closest('[data-o]'); if(o){ ORDER=o.dataset.o; renderRefs(); return } if(e.target.closest('#newonly')){ NEWONLY=!NEWONLY; renderRefs() } });
 $('clist').addEventListener('click',e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; COURSE=b.dataset.c; renderRefs() });
 $('chead').addEventListener('click',e=>{ if(e.target.id==='addbtn') $('file').click() });
