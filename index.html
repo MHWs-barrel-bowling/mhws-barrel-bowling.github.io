@@ -133,11 +133,18 @@ ol li{background:rgba(0,0,0,.28)}
 .cpr{max-width:1140px;margin:0 auto 36px;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);font-size:15px;font-weight:600;line-height:1.6;color:var(--tx);text-align:center}
 @media (max-width:1180px){.cpr{margin:0 20px 36px}}
 .pinlayer{position:absolute;pointer-events:none}.pinlayer img{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.game{margin:2px 0 0;color:var(--dim);font-size:14px;font-weight:700;letter-spacing:.02em}
+.hd{position:relative}.info{margin-left:auto;align-self:center;flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font:italic 700 13px/1 Georgia,serif;cursor:help;padding:0}
+.info:hover,.info:focus-visible{color:var(--gold);border-color:var(--gold);outline:none}
+.tipbox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(280px,80vw);padding:10px 12px;border-radius:10px;background:#1d1710;border:1px solid rgba(232,196,106,.45);box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5;color:var(--tx);white-space:normal}
+.info:hover+.tipbox,.info:focus+.tipbox,.tipbox:hover{display:block}
+.tipbox p{margin:0 0 5px;display:flex;align-items:center;gap:6px}.tipbox p:last-child{margin:0}.tipbox img{width:20px;height:20px;flex:none}.tipbox b{color:var(--gold);flex:none}
+.det{font-size:12px;color:var(--dim);margin:-4px 0 6px}.det summary{cursor:pointer;width:max-content}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
 <header>
-<div><h1><img src="a/pin_l.png" alt="">나무통 굴리기 족보 정리</h1>
+<div><h1><img src="a/pin_l.png" alt="">나무통 굴리기 족보 정리</h1><p class="game">몬스터 헌터 와일즈</p>
 
 <div class="grade"><span class="rst">코스는 매일 오전 9시에 바뀌어요</span></div>
 </div>
@@ -226,13 +233,19 @@ const PN={s:'소형',m:'중형',l:'초대형',g:'초대형',r:'돌'},PL=k=>k==='
 const FEST={'봄':'화무','여름':'용화','가을':'몽화','겨울':'축요'};
 const title=c=>c.g==='상시'?'코스 '+c.num:c.g+' 축제 ('+FEST[c.g]+') '+c.num;
 const stars=(n,lb)=>{ let s=''; for(let i=1;i<=5;i++) s+='<img src="a/star_'+(i<=n?'f':'e')+'.png" alt="">'; return '<span class="stars" role="img" aria-label="난이도 '+lb+' ('+n+'/5)">'+s+'</span>' };
+const INFO='<button type="button" class="info" aria-label="아이콘과 용어 설명">i</button><div class="tipbox" role="tooltip">'
+  +'<p><img src="a/stand.png" alt="">서는 위치</p><p><img src="a/aim.png" alt="">노리는 곳</p>'
+  +'<p><img src="a/pin_m.png" alt="">그 구로 맞힐 대상 (핀 크기, 돌이면 지형)</p>'
+  +'<p><b>화살표</b> 바닥 화살표 7개를 바깥쪽부터 세요. 가운데가 4번째예요.</p>'
+  +'<p><b>길게·짧게</b> 던지기 버튼을 누르고 있는 시간이에요.</p>'
+  +'<p><b>난이도</b> 족보 작성자가 매긴 평가예요.</p></div>';
 function card(c){
   const gr=c.grind&&GR[c.grind], tag='';
   const df=gr?'<span class="dlb">난이도</span>'+stars(gr[2]+1,gr[0])+'<span class="gtx" style="color:'+gr[1]+'">'+gr[0]+'</span>':'';
-  const st=(gr||c.rate!=null)?'<div class="st">'+df+(c.rate!=null?'<span class="rate"><img class="rk" src="a/rank_a.png" alt="A">성공률 <b>'+c.rate+'</b>/10</span>':'')+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
+  const st=gr?'<div class="st">'+df+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
   const s=c.s.length?'<ol>'+c.s.map((x,i)=>'<li><div class="ch"><img src="a/hex.png" alt="">'+(i+1)+'구</div><span class="n"><img src="a/'+PI[(c.t&&c.t[i])||'s']+'.png" alt="'+PL((c.t&&c.t[i])||'s')+'" title="'+PL((c.t&&c.t[i])||'s')+' 노림">'+'</span><div><span><img src="a/stand.png" alt="서는 위치" title="서는 위치">'+esc(x[0])+'</span><em><img src="a/aim.png" alt="조준하는 곳" title="조준하는 곳">'+esc(x[1])+'</em></div></li>').join('')+'</ol>':'<div class="na">글로 정리된 족보가 없어요. 영상을 참고하세요.</div>';
   const lk=(c.p.length?'<div class="gl">'+c.p.map((u,i)=>'<a class="dc" href="'+u+'" target="_blank" rel="noopener"><img src="a/dcpaw.png" alt="">갤 공략'+(c.p.length>1?' '+(i+1):'')+' 보기</a>').join('')+'</div>':'')+'<div class="lk">'+(c.x||[]).map(a=>'<a class="jp" href="'+a[1]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a>').join('')+c.v.map((u,i)=>'<a class="yt" href="'+u+'" target="_blank" rel="noopener">▶ 영상'+(c.v.length>1?' '+(i+1):'')+'</a>').join('')+'</div>';
-  return '<article class="card'+(c.rate>=9?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+''+'</div>'+st+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+lk+'</article>' }
+  return '<article class="card'+(gr&&gr[2]===0?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+INFO+'</div>'+st+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+lk+'</article>' }
 // 축제 기간 (한국 시간). 새 축제 일정이 나오면 여기에 추가
 const FESTS=[{g:'겨울',s:'2026-12-02T09:00:00+09:00',e:'2027-01-13T08:59:00+09:00'}];
 const NOWF=FESTS.find(f=>{ const t=Date.now(); return t>=Date.parse(f.s)&&t<=Date.parse(f.e) });
@@ -284,10 +297,10 @@ function fbBar(name){
     const sel=document.createElement('select'); sel.id='fbsel'; sel.setAttribute('aria-label','실제 코스'); sel.innerHTML='<option value="">코스 선택…</option>'+optList();
     box.append(sel); sel.focus();
     sel.onchange=async()=>{ const v=sel.value; if(!v) return; const sv=await record(false,v); showResult(v,'',[],sv?'학습데이터에 저장했어요':'',false) } } }
-function showResult(name,why,alts,how,fb){
+function showResult(name,why,alts,how,fb,det){
   const c=byName(name); if(!c) return; const ask=fb!==false&&canSubmit()&&LAST&&!LAST.done;
   res.innerHTML='<h2 class="fh"><img src="a/ok.png" alt="">'+esc(title(c))+' 같아요<button class="clr" id="clr" type="button"><img src="a/no.png" alt="">지우기</button></h2>'
-    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')
+    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')+(det?'<details class="det"><summary>자세히</summary>'+esc(det)+'</details>':'')
     +(ask?'<div class="fb"></div>':'')
     +(alts.length?'<div class="alts">아니라면 → '+alts.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(title(byName(n)))+'</button>').join('')+'</div>':'')+card(c);
   if(ask) fbBar(name);
@@ -346,8 +359,9 @@ async function analyze(file){
   const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][2], c0=ranked[0][1], c1=ranked[1]?ranked[1][1]:-9, sure=s0>=0.5&&c0-c1>=0.5;
   const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
   LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,pins,img,done:false};
-  const how='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 토템 '+cnt[2]+'. 핀 배치 일치도 '+Math.round(s0*100)+'%에 바위·지형 생김새를 더해 비교했어요.'+(sure?'':' 비슷한 코스가 여럿이라 확실하지 않으니 아래 후보도 확인해 주세요.');
-  showResult(top[0],'',top.slice(1,4),how);
+  const how=sure?'이 코스가 확실해요':'비슷한 코스가 있어요. 아래 후보도 확인해 주세요.';
+  const det='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 초대형 '+cnt[2]+' / 핀 배치 일치도 '+Math.round(s0*100)+'% (바위·지형 생김새도 함께 비교)';
+  showResult(top[0],'',top.slice(1,4),how,undefined,det);
 }
 drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
 fileIn.onchange=()=>{ analyze(fileIn.files[0]); fileIn.value='' };
