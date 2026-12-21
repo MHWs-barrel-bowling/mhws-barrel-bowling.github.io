@@ -138,7 +138,7 @@ ol li{background:rgba(0,0,0,.28)}
 .info:hover,.info:focus-visible{color:var(--gold);border-color:var(--gold);outline:none}
 .tipbox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:80vw;padding:10px 12px;border-radius:10px;background:#1d1710;border:1px solid rgba(232,196,106,.45);box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5;color:var(--tx);white-space:normal}
 .info:hover+.tipbox,.info:focus+.tipbox,.tipbox:hover{display:block}
-.tipbox p{margin:0 0 5px;display:flex;align-items:center;gap:6px}.tipbox p:last-child{margin:0}.tipbox img{width:20px;height:20px;flex:none}.tipbox b{color:var(--gold);flex:none}
+.tipbox p{margin:0 0 5px;display:flex;align-items:center;gap:6px}.tipbox p:last-child{margin:0}.tipbox img{width:20px;height:20px;flex:none}.tipbox b{color:var(--gold);flex:none}.tipbox .tg{display:flex;flex:none}.tipbox .tg img{width:28px;height:28px;margin-right:-3px}
 .det{font-size:12px;color:var(--dim);margin:-4px 0 6px}.det summary{cursor:pointer;width:max-content}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
@@ -235,7 +235,7 @@ const title=c=>c.g==='상시'?'코스 '+c.num:c.g+' 축제 ('+FEST[c.g]+') '+c.n
 const stars=(n,lb)=>{ let s=''; for(let i=1;i<=5;i++) s+='<img src="a/star_'+(i<=n?'f':'e')+'.png" alt="">'; return '<span class="stars" role="img" aria-label="난이도 '+lb+' ('+n+'/5)">'+s+'</span>' };
 const INFO='<button type="button" class="info" aria-label="아이콘과 용어 설명">i</button><div class="tipbox" role="tooltip">'
   +'<p><img src="a/stand.png" alt="">서는 위치</p><p><img src="a/aim.png" alt="">노리는 곳</p>'
-  +'<p><img src="a/pin_s.png" alt="소형 핀"><img src="a/pin_m.png" alt="중형 핀"><img src="a/pin_l.png" alt="초대형 핀"><img src="a/rock.png" alt="돌">맞힐 대상</p></div>';
+  +'<p><span class="tg"><img src="a/pin_s.png" alt="소형 핀"><img src="a/pin_m.png" alt="중형 핀"><img src="a/pin_l.png" alt="초대형 핀"><img src="a/rock.png" alt="돌"></span>맞힐 대상</p></div>';
 function card(c){
   const gr=c.grind&&GR[c.grind], tag='';
   const df=gr?'<span class="dlb">난이도</span>'+stars(gr[2]+1,gr[0])+'<span class="gtx" style="color:'+gr[1]+'">'+gr[0]+'</span>':'';
