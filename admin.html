@@ -309,8 +309,13 @@ $('cmenu').addEventListener('toggle',()=>{ if(!$('cmenu').open) return; const d=
 // 저장 상태·되돌리기 가능 여부를 생성기에서 읽어 와 위쪽 도구에 표시
 setInterval(()=>{ if($('crown').hidden) return; const d=cdoc(); if(!d) return; const sy=d.getElementById('sync'), u=d.getElementById('bUndo'), r=d.getElementById('bRedo');
   if(sy){ $('csync').textContent=sy.textContent; $('csync').dataset.s=sy.dataset.s||'' } if(u) $('cUndo').disabled=u.disabled; if(r) $('cRedo').disabled=r.disabled },400);
-function crownMode(m){ const f=$('crownf'); const go=()=>{ const d=f.contentDocument, b=d&&d.getElementById(m==='quest'?'mQuest':'mImg'); if(b) b.click(); else setTimeout(go,200) };
-  if(!f.src){ f.addEventListener('load',()=>setTimeout(go,50),{once:true}); f.src='crown/?embed=1&v='+Date.now() } else go() }
+// 원하는 화면(WANT)을 기억해 두고, 생성기가 다른 화면을 띄우면 다시 맞춘다 (불러오는 중 순서가 꼬여도 안전)
+let WANT='quest';
+function crownSync(){ const d=cdoc(); if(!d||!d.body) return; const cur=d.body.classList.contains('mq')?'quest':'img';
+  if(cur!==WANT){ const b=d.getElementById(WANT==='quest'?'mQuest':'mImg'); if(b) b.click() } }
+function crownMode(m){ WANT=m; const f=$('crownf');
+  if(!f.src){ f.addEventListener('load',()=>{ crownSync(); setTimeout(crownSync,300); setTimeout(crownSync,1200) }); f.src='crown/?embed=1&v='+Date.now() } else crownSync() }
+setInterval(()=>{ if(!$('crown').hidden) crownSync() },300);
 $('filters').addEventListener('click',e=>{ const o=e.target.closest('[data-o]'); if(o){ ORDER=o.dataset.o; renderRefs(); return } if(e.target.closest('#newonly')){ NEWONLY=!NEWONLY; renderRefs() } });
 $('clist').addEventListener('click',e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; COURSE=b.dataset.c; renderRefs() });
 $('chead').addEventListener('click',e=>{ if(e.target.id==='addbtn') $('file').click() });
