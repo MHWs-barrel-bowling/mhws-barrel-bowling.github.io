@@ -136,7 +136,7 @@ ol li{background:rgba(0,0,0,.28)}
 .game{margin:2px 0 0;color:var(--dim);font-size:14px;font-weight:700;letter-spacing:.02em}
 .hd{position:relative}.info{margin-left:auto;align-self:center;flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font:italic 700 13px/1 Georgia,serif;cursor:help;padding:0}
 .info:hover,.info:focus-visible{color:var(--gold);border-color:var(--gold);outline:none}
-.tipbox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(280px,80vw);padding:10px 12px;border-radius:10px;background:#1d1710;border:1px solid rgba(232,196,106,.45);box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5;color:var(--tx);white-space:normal}
+.tipbox{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:80vw;padding:10px 12px;border-radius:10px;background:#1d1710;border:1px solid rgba(232,196,106,.45);box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5;color:var(--tx);white-space:normal}
 .info:hover+.tipbox,.info:focus+.tipbox,.tipbox:hover{display:block}
 .tipbox p{margin:0 0 5px;display:flex;align-items:center;gap:6px}.tipbox p:last-child{margin:0}.tipbox img{width:20px;height:20px;flex:none}.tipbox b{color:var(--gold);flex:none}
 .det{font-size:12px;color:var(--dim);margin:-4px 0 6px}.det summary{cursor:pointer;width:max-content}
@@ -144,7 +144,7 @@ ol li{background:rgba(0,0,0,.28)}
 </style></head><body>
 <div class="wrap">
 <header>
-<div><h1><img src="a/pin_l.png" alt="">나무통 굴리기 족보 정리</h1><p class="game">몬스터 헌터 와일즈</p>
+<div><h1><img src="a/pin_l.png" alt="">나무통 굴리기 족보 정리</h1>
 
 <div class="grade"><span class="rst">코스는 매일 오전 9시에 바뀌어요</span></div>
 </div>
@@ -235,10 +235,7 @@ const title=c=>c.g==='상시'?'코스 '+c.num:c.g+' 축제 ('+FEST[c.g]+') '+c.n
 const stars=(n,lb)=>{ let s=''; for(let i=1;i<=5;i++) s+='<img src="a/star_'+(i<=n?'f':'e')+'.png" alt="">'; return '<span class="stars" role="img" aria-label="난이도 '+lb+' ('+n+'/5)">'+s+'</span>' };
 const INFO='<button type="button" class="info" aria-label="아이콘과 용어 설명">i</button><div class="tipbox" role="tooltip">'
   +'<p><img src="a/stand.png" alt="">서는 위치</p><p><img src="a/aim.png" alt="">노리는 곳</p>'
-  +'<p><img src="a/pin_m.png" alt="">그 구로 맞힐 대상 (핀 크기, 돌이면 지형)</p>'
-  +'<p><b>화살표</b> 바닥 화살표 7개를 바깥쪽부터 세요. 가운데가 4번째예요.</p>'
-  +'<p><b>길게·짧게</b> 던지기 버튼을 누르고 있는 시간이에요.</p>'
-  +'<p><b>난이도</b> 족보 작성자가 매긴 평가예요.</p></div>';
+  +'<p><img src="a/pin_s.png" alt="소형 핀"><img src="a/pin_m.png" alt="중형 핀"><img src="a/pin_l.png" alt="초대형 핀"><img src="a/rock.png" alt="돌">맞힐 대상</p></div>';
 function card(c){
   const gr=c.grind&&GR[c.grind], tag='';
   const df=gr?'<span class="dlb">난이도</span>'+stars(gr[2]+1,gr[0])+'<span class="gtx" style="color:'+gr[1]+'">'+gr[0]+'</span>':'';
