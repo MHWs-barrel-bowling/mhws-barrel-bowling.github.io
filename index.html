@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-myeongjo@5/800.css">
 <style>
 :root{color-scheme:dark;--bg:#15100c;--card:#1f1812;--card2:#271e16;--line:#3a2d21;--gold:#e8c46a;--gold2:#b8913f;--tx:#efe4cc;--dim:#cdbd9c;--good:#8fcf6a;--mid:#e6b94d;--bad:#e2775e}
-*{box-sizing:border-box}html{touch-action:manipulation}
+*{box-sizing:border-box}body{word-break:keep-all;overflow-wrap:break-word}.clr,.opt,.chip,.camb,.alts button{white-space:nowrap}.clr{flex:none}html{touch-action:manipulation}
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2b2016,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.55 Pretendard,"Noto Sans KR",system-ui,sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 header{padding-top:30px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}header .pts{margin-top:18px}.pt{white-space:nowrap}.grade .rst{flex-basis:100%;color:var(--dim);font-weight:500}
@@ -38,7 +38,7 @@ h1 img{width:76px;height:76px;margin:-14px 0 -14px -6px}
 .drop .tip{margin-top:4px;padding:3px 12px;border-radius:999px;border:1px solid var(--gold2);color:var(--gold);font-size:12.5px;font-weight:700}
 .drop.on{border-style:solid;background:rgba(232,196,106,.12)}
 .drop .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0a07}
-.drop{overflow:hidden}
+.drop{overflow:hidden}.drop .tip{max-width:calc(100% - 16px)}@media (max-width:420px){.drop{min-height:200px;padding:10px 8px}.drop img.ph{width:46px;height:46px}.drop .tip{font-size:12px;padding:3px 10px}}
 .drop.busy .shot{filter:brightness(.7)}
 .drop.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:35%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(232,196,106,0),rgba(232,196,106,.28) 70%,rgba(255,236,170,.75) 100%);animation:scan 1.3s ease-in-out infinite alternate}
 @keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(290%)}}
@@ -140,6 +140,9 @@ ol li{background:rgba(0,0,0,.28)}
 .info:hover+.tipbox,.info:focus+.tipbox,.tipbox:hover{display:block}
 .tipbox p{margin:0 0 5px;display:flex;align-items:center;gap:6px}.tipbox p:last-child{margin:0}.tipbox img{width:20px;height:20px;flex:none}.tipbox b{color:var(--gold);flex:none}.tipbox .tg{display:flex;flex:none}.tipbox .tg img{width:28px;height:28px;margin-right:-3px}
 .det{font-size:12px;color:var(--dim);margin:-4px 0 6px}.det summary{cursor:pointer;width:max-content}
+@media (max-width:760px){.bar>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px}
+.bar .chip,.bar .chip[aria-pressed=true]{width:100%;min-height:44px;height:44px;padding:0 4px;line-height:1.2;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.bar .chip[aria-pressed=true]{padding:0}.bar .chip .cs{font-size:11px;font-weight:500;opacity:.8}}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
@@ -168,10 +171,10 @@ ol li{background:rgba(0,0,0,.28)}
 <div class="bar"><div>
 <button class="chip" data-g="all" aria-pressed="true">전체</button>
 <button class="chip" data-g="상시" aria-pressed="false">일반 코스</button>
-<button class="chip" data-g="봄" aria-pressed="false">봄 축제 (화무)</button>
-<button class="chip" data-g="여름" aria-pressed="false">여름 축제 (용화)</button>
-<button class="chip" data-g="가을" aria-pressed="false">가을 축제 (몽화)</button>
-<button class="chip" data-g="겨울" aria-pressed="false">겨울 축제 (축요)</button>
+<button class="chip" data-g="봄" aria-pressed="false">봄 축제 <span class="cs">(화무)</span></button>
+<button class="chip" data-g="여름" aria-pressed="false">여름 축제 <span class="cs">(용화)</span></button>
+<button class="chip" data-g="가을" aria-pressed="false">가을 축제 <span class="cs">(몽화)</span></button>
+<button class="chip" data-g="겨울" aria-pressed="false">겨울 축제 <span class="cs">(축요)</span></button>
 
 
 </div></div>
