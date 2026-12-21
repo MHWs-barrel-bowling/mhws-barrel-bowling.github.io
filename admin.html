@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' data: blob: https://zvqlabtyxrasvntyxqik.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <title>관리 페이지</title>
 <link rel="icon" type="image/png" href="a/favicon-32.png">
@@ -231,8 +233,16 @@ async function computeFeat(dataUrl,pins){ const m=await model(); const im=await 
 
 // ---------- 데이터 ----------
 async function loadRefs(){ const {data,error}=await sb.from('refs').select('id,course,kind,src,w,h,pins,added,updated,active,tm:feat->>tm').order('added'); if(error) throw error; REFS=data }
-async function loadSubs(){ const {data,error}=await sb.from('submissions').select('id,created_at,guess,actual,ok,score,pins,thumb,status,edited,ver').neq('ver','test').order('id'); if(error) throw error; SUBS=data }
-async function images(ids){ const need=ids.filter(i=>!(i in IMG)); for(let k=0;k<need.length;k+=20){ const {data}=await sb.from('ref_images').select('id,data').in('id',need.slice(k,k+20)); for(const r of data||[]) IMG[r.id]=r.data; for(const i of need.slice(k,k+20)) if(!(i in IMG)) IMG[i]='' } }
+// 제보는 누구나 보낼 수 있으니 화면에 넣기 전에 형식을 검사한다
+const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
+const STATUSES=['pending','applied','rejected','excluded'], THUMB={};
+const cleanSub=x=>({id:+x.id, created_at:x.created_at, guess:String(x.guess||''), actual:String(x.actual||''), ok:!!x.ok, score:+x.score||0,
+  pins:Array.isArray(x.pins)?x.pins.slice(0,200).map(p=>Array.isArray(p)?p.map(Number):[0,0,0,0,0]):[], status:STATUSES.includes(x.status)?x.status:'pending', edited:x.edited||null, thumb:THUMB[x.id]||''});
+async function loadSubs(){ const {data,error}=await sb.from('submissions').select('id,created_at,guess,actual,ok,score,pins,status,edited,ver').neq('ver','test').order('id'); if(error) throw error;
+  const need=data.map(x=>x.id).filter(id=>!(id in THUMB));
+  for(let k=0;k<need.length;k+=15){ const {data:t}=await sb.from('submissions').select('id,thumb').in('id',need.slice(k,k+15)); for(const r of t||[]) THUMB[r.id]=safeImg(r.thumb) }
+  SUBS=data.map(cleanSub) }
+async function images(ids){ const need=ids.filter(i=>!(i in IMG)); for(let k=0;k<need.length;k+=20){ const {data}=await sb.from('ref_images').select('id,data').in('id',need.slice(k,k+20)); for(const r of data||[]) IMG[r.id]=safeImg(r.data); for(const i of need.slice(k,k+20)) if(!(i in IMG)) IMG[i]='' } }
 async function reload(){ await Promise.all([loadRefs(),loadSubs()]); render() }
 
 // ---------- 그리기 ----------
