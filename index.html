@@ -132,7 +132,7 @@ ol li{background:rgba(0,0,0,.28)}
 
 .cpr{max-width:1140px;margin:0 auto 36px;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);font-size:15px;font-weight:600;line-height:1.6;color:var(--tx);text-align:center}
 @media (max-width:1180px){.cpr{margin:0 20px 36px}}
-.pinlayer{position:absolute;pointer-events:none}.pinlayer i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.pinlayer{position:absolute;pointer-events:none}.pinlayer img{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
@@ -307,8 +307,9 @@ function drawPins(pins){
   const box=document.createElement('div'); box.className='pinlayer';
   const cw=drop.clientWidth, ch=drop.clientHeight, ar=sh.naturalWidth/sh.naturalHeight; let w=cw,h=cw/ar; if(h>ch){ h=ch; w=ch*ar }
   Object.assign(box.style,{left:(cw-w)/2+'px',top:(ch-h)/2+'px',width:w+'px',height:h+'px'});
-  const col=['#ff5a4e','#ffd23c','#46e0ff'];
-  for(const p of pins){ const d=document.createElement('i'); d.style.left=(p.px*100)+'%'; d.style.top=(p.py*100)+'%'; d.style.borderColor=col[p.t]; box.append(d) }
+  const ic=['a/pin_s.png','a/pin_m.png','a/pin_l.png'], sz=[0.045,0.055,0.075];
+  for(const p of pins){ const d=new Image(); d.src=ic[p.t]; d.alt=''; const k=Math.max(14,h*sz[p.t]*(0.55+0.6*p.py));
+    Object.assign(d.style,{left:(p.px*100)+'%',top:(p.py*100)+'%',width:k+'px',height:k+'px'}); box.append(d) }
   drop.append(box) }
 // 인식 모델은 사이트에 들어오면 미리 받아 둔다
 setTimeout(()=>{ matcher().then(m=>m.loadModel()).catch(()=>{}) },800);
