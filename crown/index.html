@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex">
+<script>if(window.self!==window.top) document.documentElement.classList.add('embed')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>보유 금관퀘 목록 생성기</title>
@@ -19,6 +20,10 @@ button.ghost{background:transparent;border-color:transparent}
 input[type=text]{height:46px;padding:0 12px;border-radius:10px;border:1px solid #4a3c2c;background:var(--bg);font-size:16px;width:100%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 관리 페이지 안에 들어갈 때: 위쪽 화면 전환은 관리 페이지 탭이 맡는다 */
+html.embed .modebar{display:none}
+html.embed .qview,html.embed .app{height:calc(100dvh - 66px)}
 </style>
 </head>
 <body>

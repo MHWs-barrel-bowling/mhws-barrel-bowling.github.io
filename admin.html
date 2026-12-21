@@ -106,6 +106,36 @@ header .me{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(-
 .stage.add{cursor:crosshair}
 .hint{font-size:13px;color:var(--dim);margin:0}
 .confirm .box{width:min(440px,100%)}
+
+/* 화면 하나에 맞추고, 스크롤은 목록마다 한 군데씩만 */
+.lg2{display:inline-flex;align-items:center;gap:4px;color:var(--dim);font-size:13px;margin-right:6px}.lg2 img{width:18px;height:18px;margin-left:6px}
+.refview.flat .cwrap{display:none}
+.views{margin-bottom:12px}
+@media (min-width:761px){
+  html,body{height:100%;overflow:hidden}
+  #app.wrap{height:100dvh;display:flex;flex-direction:column;padding-top:14px;padding-bottom:14px}
+  #app>header{margin-bottom:8px}
+  #app>*{flex:none}
+  #app>#refs,#app>#subs,#app>#crown{flex:1;min-height:0}
+  #refs{grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .cwrap{position:static;height:100%;display:flex;flex-direction:column;min-height:0}
+  .clist{flex:1;max-height:none;overflow:auto}
+  #refs>div:last-child{display:flex;flex-direction:column;min-height:0}
+  #rgrid,#sgrid{flex:1;min-height:0;overflow:auto;align-content:start;padding:2px 6px 8px 2px}
+  #subs:not([hidden]),#crown:not([hidden]){display:flex;flex-direction:column}
+  #crownf{flex:1;min-height:0}
+}
+@media (max-width:760px){
+  .cwrap{position:static}
+  .clist{display:flex;overflow-x:auto;max-height:none;gap:4px}
+  .clist button{flex:none;width:auto;gap:8px}
+  html.crownon,html.crownon body{height:100%;overflow:hidden}
+  html.crownon #app.wrap{height:100dvh;display:flex;flex-direction:column;padding-top:10px;padding-bottom:8px}
+  html.crownon #app>*{flex:none} html.crownon #app>#crown:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+  html.crownon #crownf{flex:1;min-height:0}
+  header .me{margin-left:0;flex-wrap:wrap}header .me #who{display:none}header .btn{white-space:nowrap;min-height:36px;padding:0 10px;font-size:13px}
+  .views{overflow-x:auto}.views button{padding:0 12px;font-size:15px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -121,15 +151,14 @@ header .me{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(-
 </section>
 
 <div class="wrap" id="app" hidden>
-<header><h1>관리 페이지</h1><div class="me"><span id="who"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">사이트로</a><button class="btn" id="logout" type="button">로그아웃</button></div></header>
-<nav class="views" id="views" role="tablist" aria-label="관리 화면"><button type="button" role="tab" data-v="refs" aria-pressed="true">기준 사진 <span id="vc1"></span></button><button type="button" role="tab" data-v="subs" aria-pressed="false">제보 검토 <span id="vc2"></span></button><button type="button" role="tab" data-v="crown" aria-pressed="false">금관 목록</button></nav>
+<header><h1>관리 페이지</h1><div class="me"><span id="who"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">사이트로</a><button class="btn" id="impbtn" type="button" title="처음 한 번만: 기존 데이터 파일 불러오기">데이터 불러오기</button><input type="file" id="impfile" accept=".json,application/json" hidden><button class="btn" id="logout" type="button">로그아웃</button></div></header>
+<nav class="views" id="views" role="tablist" aria-label="관리 화면"><button type="button" role="tab" data-v="refs" aria-pressed="true">기준 사진 <span id="vc1"></span></button><button type="button" role="tab" data-v="subs" aria-pressed="false">제보 검토 <span id="vc2"></span></button><button type="button" role="tab" data-v="quest" aria-pressed="false">퀘스트 관리</button><button type="button" role="tab" data-v="img" aria-pressed="false">출력 이미지</button></nav>
 <div class="status" id="status" hidden></div>
-<div class="legend"><span><img src="a/pin_s.png" alt="">소형 핀</span><span><img src="a/pin_m.png" alt="">중형 핀</span><span><img src="a/pin_l.png" alt="">고양이 토템</span><span>저장하면 사이트 인식에 바로 반영돼요.</span></div>
-<div class="filters" id="filters"><div class="seg" role="group" aria-label="정렬"><button type="button" data-o="course" aria-pressed="true">코스별</button><button type="button" data-o="added" aria-pressed="false">추가순</button></div><button type="button" class="ckb" id="newonly" role="checkbox" aria-checked="false"><i></i><span>수정 안 한 새 스크린샷만</span><small id="newcnt"></small></button></div>
+<div class="legend" hidden></div>
+<div class="filters" id="filters"><span class="lg2"><img src="a/pin_s.png" alt="">소형 <img src="a/pin_m.png" alt="">중형 <img src="a/pin_l.png" alt="">토템</span><div class="seg" role="group" aria-label="정렬"><button type="button" data-o="course" aria-pressed="true">코스별</button><button type="button" data-o="added" aria-pressed="false">추가순</button></div><button type="button" class="ckb" id="newonly" role="checkbox" aria-checked="false"><i></i><span>수정 안 한 새 스크린샷만</span><small id="newcnt"></small></button></div>
 <section id="refs" class="refview"><div class="cwrap"><input id="csearch" type="search" placeholder="코스 검색 (예: 겨울 3, 18)" aria-label="코스 검색"><nav class="clist" id="clist" aria-label="코스 목록"></nav></div><div><div class="chead" id="chead"></div><div class="grid" id="rgrid"><div class="empty">불러오는 중…</div></div></div></section>
-<section id="crown" hidden><iframe id="crownf" title="보유 금관퀘 목록 생성기" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--line);border-radius:12px;background:#0d0a07"></iframe><p class="hint" style="margin-top:8px"><a href="crown/" target="_blank" style="color:var(--gold)">새 탭에서 크게 열기</a></p></section>
+<section id="crown" hidden><iframe id="crownf" title="보유 금관퀘 목록 생성기" style="width:100%;border:1px solid var(--line);border-radius:12px;background:#0d0a07"></iframe></section>
 <section id="subs" hidden><div class="tabs" id="stabs"></div><div class="grid" id="sgrid"></div></section>
-<div class="tools-row"><span>처음 한 번만:</span><button class="btn" id="impbtn" type="button">기존 데이터 불러오기</button><input type="file" id="impfile" accept=".json,application/json" hidden></div>
 </div>
 
 <div class="modal" id="ed" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="edt">
@@ -230,9 +259,13 @@ function renderSubs(){
 }
 
 // ---------- 기준 사진 동작 ----------
-$('views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; VIEW=b.dataset.v; for(const x of $('views').children) x.setAttribute('aria-pressed',String(x===b)); $('refs').hidden=VIEW!=='refs'; $('filters').hidden=VIEW!=='refs'; $('subs').hidden=VIEW!=='subs'; $('crown').hidden=VIEW!=='crown';
-  document.querySelector('.legend').hidden=VIEW==='crown'; document.querySelector('.tools-row').hidden=VIEW==='crown';
-  if(VIEW==='crown'){ if(!$('crownf').src) $('crownf').src='crown/'; return } render() });
+$('views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; VIEW=b.dataset.v; for(const x of $('views').children) x.setAttribute('aria-pressed',String(x===b)); const cr=VIEW==='quest'||VIEW==='img';
+  $('refs').hidden=VIEW!=='refs'; $('filters').hidden=VIEW!=='refs'; $('subs').hidden=VIEW!=='subs'; $('crown').hidden=!cr; document.querySelector('.legend').hidden=cr;
+  document.documentElement.classList.toggle('crownon',cr);
+  if(cr){ crownMode(VIEW); return } render() });
+// 금관 목록: 위쪽 탭으로 생성기의 퀘스트 관리·출력 이미지 화면을 바꾼다
+function crownMode(m){ const f=$('crownf'); const go=()=>{ const d=f.contentDocument, b=d&&d.getElementById(m==='quest'?'mQuest':'mImg'); if(b) b.click(); else setTimeout(go,200) };
+  if(!f.src){ f.addEventListener('load',()=>setTimeout(go,50),{once:true}); f.src='crown/' } else go() }
 $('filters').addEventListener('click',e=>{ const o=e.target.closest('[data-o]'); if(o){ ORDER=o.dataset.o; renderRefs(); return } if(e.target.closest('#newonly')){ NEWONLY=!NEWONLY; renderRefs() } });
 $('clist').addEventListener('click',e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; COURSE=b.dataset.c; renderRefs() });
 $('chead').addEventListener('click',e=>{ if(e.target.id==='addbtn') $('file').click() });
