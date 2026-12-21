@@ -108,7 +108,7 @@ ol li .n{position:relative;width:44px;height:44px;flex:none}ol li .n img{width:4
 ol li span{font-size:14px;display:flex;align-items:flex-start;gap:4px}ol li span img{width:18px;height:18px;margin-top:1px;flex:none}
 ol li em{display:flex;align-items:flex-start;gap:4px;font-style:normal;color:var(--dim);font-size:12.5px;margin-top:2px}ol li em img{width:18px;height:18px;flex:none}
 .note{margin:0;font-size:13px;color:#d9cba9;display:flex;gap:6px}.note img{width:16px;height:16px;flex:none;margin-top:2px}
-.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.lk{display:flex;flex-wrap:wrap;gap:6px}
 .lk a{font-size:12px;color:var(--tx);text-decoration:none;padding:4px 9px;border-radius:6px;background:#30251b;border:1px solid var(--line)}
 .lk a.yt{color:#f0a49a}.lk a.jp{color:#a9c8ef}.note b{color:var(--gold);font-weight:700;margin-right:4px}.note.ft,.note.xn{color:#d6c9ad}.lk a:hover{border-color:var(--gold2)}
 .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:40px}
@@ -124,7 +124,7 @@ h1{white-space:nowrap}
 .chip[aria-pressed=true],.alts button{border:12px solid transparent;padding:0 2px;line-height:1;border-radius:0;background:transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;color:#fbf6e8;text-shadow:0 1px 0 #000,0 0 3px rgba(0,0,0,.9)}
 .alts button:hover,.chip:hover{filter:brightness(1.12)}
 ol li{background:rgba(0,0,0,.28)}
-.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.gl{display:flex;flex-wrap:wrap;gap:6px}
 .gl a.dc{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 6px 0 2px;border:12px solid transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;color:#fbf6e8;font-weight:700;font-size:14px;text-decoration:none;text-shadow:0 1px 0 #000,0 0 3px rgba(0,0,0,.9);line-height:1}
 .gl a.dc img{width:18px;height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
 .gl a.dc:hover{filter:brightness(1.15)}
@@ -173,8 +173,6 @@ ol li{background:rgba(0,0,0,.28)}
 <button class="chip" data-g="가을" aria-pressed="false">가을 축제 (몽화)</button>
 <button class="chip" data-g="겨울" aria-pressed="false">겨울 축제 (축요)</button>
 
-<span class="sp"></span>
-<input id="q" type="search" placeholder="코스 번호" aria-label="코스 번호로 찾기" inputmode="numeric">
 
 </div></div>
 <main id="list"></main>
@@ -242,7 +240,7 @@ function card(c){
   const st=gr?'<div class="st">'+df+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
   const s=c.s.length?'<ol>'+c.s.map((x,i)=>'<li><div class="ch"><img src="a/hex.png" alt="">'+(i+1)+'구</div><span class="n"><img src="a/'+PI[(c.t&&c.t[i])||'s']+'.png" alt="'+PL((c.t&&c.t[i])||'s')+'" title="'+PL((c.t&&c.t[i])||'s')+' 노림">'+'</span><div><span><img src="a/stand.png" alt="서는 위치" title="서는 위치">'+esc(x[0])+'</span><em><img src="a/aim.png" alt="조준하는 곳" title="조준하는 곳">'+esc(x[1])+'</em></div></li>').join('')+'</ol>':'<div class="na">글로 정리된 족보가 없어요. 영상을 참고하세요.</div>';
   const lk=(c.p.length?'<div class="gl">'+c.p.map((u,i)=>'<a class="dc" href="'+u+'" target="_blank" rel="noopener"><img src="a/dcpaw.png" alt="">갤 공략'+(c.p.length>1?' '+(i+1):'')+' 보기</a>').join('')+'</div>':'')+'<div class="lk">'+(c.x||[]).map(a=>'<a class="jp" href="'+a[1]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a>').join('')+c.v.map((u,i)=>'<a class="yt" href="'+u+'" target="_blank" rel="noopener">▶ 영상'+(c.v.length>1?' '+(i+1):'')+'</a>').join('')+'</div>';
-  return '<article class="card'+(gr&&gr[2]===0?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+INFO+'</div>'+st+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+lk+'</article>' }
+  return '<article class="card'+(gr&&gr[2]===0?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+INFO+'</div>'+st+lk+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+'</article>' }
 // 축제 기간 (한국 시간). 새 축제 일정이 나오면 여기에 추가
 const FESTS=[{g:'겨울',s:'2026-12-02T09:00:00+09:00',e:'2027-01-13T08:59:00+09:00'}];
 const NOWF=FESTS.find(f=>{ const t=Date.now(); return t>=Date.parse(f.s)&&t<=Date.parse(f.e) });
@@ -256,7 +254,6 @@ function render(){
   if(SORT==='rate') L=[...L].sort((a,b)=>(b.rate??-1)-(a.rate??-1)||((GR[a.grind]||[,,9])[2]-(GR[b.grind]||[,,9])[2]));
   document.getElementById('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">조건에 맞는 코스가 없어요.</div>' }
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
-document.getElementById('q').oninput=e=>{Q=e.target.value.replace(/\D/g,'');render()};
 render();
 
 // ---------- 스크린샷으로 코스 찾기 ----------
