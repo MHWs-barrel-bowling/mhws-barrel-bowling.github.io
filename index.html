@@ -144,12 +144,12 @@ ol li{background:rgba(0,0,0,.28)}
 .bar .chip,.bar .chip[aria-pressed=true]{width:100%;min-height:44px;height:44px;padding:0 4px;line-height:1.2;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
 .bar .chip[aria-pressed=true]{padding:0}.bar .chip .cs{font-size:11px;font-weight:500;opacity:.8}}
 .fbq small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
-.pebtn{display:flex;align-items:center;gap:6px;margin:2px 0 10px;padding:7px 12px;border-radius:10px;border:1px dashed rgba(232,196,106,.55);background:rgba(232,196,106,.06);color:var(--gold);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}
-.pebtn img{width:22px;height:22px;flex:none}.pebtn:hover,.pebtn:focus-visible{background:rgba(232,196,106,.14);outline:none}
+.pebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:4px 0 12px;border:12px solid transparent;border-image:url(a/btn.png) 18 fill / 12px stretch;background:transparent;color:#fbf6e8;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.pebtn img{width:28px;height:28px;flex:none}.pebtn:hover,.pebtn:focus-visible{filter:brightness(1.15);outline:none}
 html.peon{overflow:hidden}
 .pe{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#0b0805;color:var(--tx)}
 .pehd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px 8px}.pehd b{font-size:17px;color:var(--gold)}.pehd span{font-size:13px;color:var(--dim)}
-.pewrap{flex:1;min-height:0;overflow:auto;display:flex;padding:0 8px}
+.pewrap{flex:1;min-height:0;overflow:auto;display:flex;padding:0 8px;touch-action:pan-x pan-y;overscroll-behavior:contain}
 .pestage{position:relative;margin:auto;flex:none;cursor:crosshair;touch-action:manipulation}.peimg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pel{position:absolute;inset:0}.pel img{position:absolute;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .pebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#16110b}
@@ -314,7 +314,7 @@ function fbBar(name){
 function showResult(name,why,alts,how,fb,det){
   const c=byName(name); if(!c) return; const ask=fb!==false&&canSubmit()&&LAST&&!LAST.done;
   res.innerHTML='<h2 class="fh"><img src="a/ok.png" alt="">'+esc(title(c))+' 같아요<button class="clr" id="clr" type="button"><img src="a/no.png" alt="">지우기</button></h2>'
-    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')+(det?'<details class="det"><summary>자세히</summary>'+esc(det)+'</details>':'')+(LAST&&LAST.img?'<button type="button" class="pebtn" id="pebtn"><img src="a/pin_m.png" alt="">인식이 이상하면 핀을 직접 찍어서 다시 찾기</button>':'')
+    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')+(det?'<details class="det"><summary>자세히</summary>'+esc(det)+'</details>':'')+(LAST&&LAST.img?'<button type="button" class="pebtn" id="pebtn"><img src="a/pin_m.png" alt="">핀 직접 찍어서 다시 찾기</button>':'')
     +(ask?'<div class="fb"></div>':'')
     +(alts.length?'<div class="alts">아니라면 → '+alts.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(title(byName(n)))+'</button>').join('')+'</div>':'')+card(c);
   if(ask) fbBar(name);
@@ -384,33 +384,44 @@ function finish(ranked,ctx){
 const PIC=['a/pin_s.png','a/pin_m.png','a/pin_l.png'], PSZ=[0.045,0.055,0.075];
 let PE=null;
 function openPinEd(){ if(!LAST||!LAST.img) return; const img=LAST.img, W=img.naturalWidth, H=img.naturalHeight, b=LAST.box||{x:0,y:0,w:W,h:H};
-  PE={t:1,zoom:false,undo:[],W,H,b,pins:LAST.pins.map(p=>({x:(b.x+p.px*b.w)/W,y:(b.y+p.py*b.h)/H,t:p.t}))};
+  PE={t:1,k:1,undo:[],W,H,b,pins:LAST.pins.map(p=>({x:(b.x+p.px*b.w)/W,y:(b.y+p.py*b.h)/H,t:p.t}))};
   const o=document.createElement('div'); o.id='pe'; o.className='pe'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','핀 직접 찍기');
-  o.innerHTML='<div class="pehd"><b>핀 직접 찍기</b><span>빈 곳을 누르면 핀이 생기고, 찍힌 핀을 누르면 지워져요.</span></div>'
+  o.innerHTML='<div class="pehd"><b>핀 직접 찍기</b><span>빈 곳을 누르면 핀이 생기고, 찍힌 핀을 누르면 지워져요. 두 손가락으로 확대할 수 있어요.</span></div>'
     +'<div class="pewrap"><div class="pestage"><img class="peimg" alt="스크린샷" src="'+LAST.url+'"><div class="pel"></div></div></div>'
     +'<div class="pebar"><div class="petype" role="radiogroup" aria-label="찍을 핀 종류">'+['소형','중형','초대형'].map((n,k)=>'<button type="button" role="radio" data-t="'+k+'"><img src="'+PIC[k]+'" alt="">'+n+'</button>').join('')+'</div>'
     +'<div class="petools"><button type="button" data-a="zoom">확대</button><button type="button" data-a="undo">되돌리기</button><button type="button" data-a="clear">모두 지우기</button></div>'
     +'<div class="pemain"><button type="button" data-a="close">취소</button><button type="button" class="go" data-a="go">이 핀으로 다시 찾기</button></div></div>';
   document.body.append(o); document.documentElement.classList.add('peon');
   o.querySelector('.petype').onclick=e=>{ const x=e.target.closest('button'); if(x){ PE.t=+x.dataset.t; peDraw() } };
-  o.querySelector('.pestage').onclick=e=>{ const st=e.currentTarget, pin=e.target.closest('.pel img');
+  o.querySelector('.pestage').onclick=e=>{ if(Date.now()-(PE.pinchEnd||0)<350) return; const st=e.currentTarget, pin=e.target.closest('.pel img');
     PE.undo.push(JSON.stringify(PE.pins));
     if(pin){ PE.pins.splice(+pin.dataset.i,1) }
     else { const r=st.getBoundingClientRect(); PE.pins.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:PE.t}) }
     peDraw() };
   o.querySelector('.pebar').addEventListener('click',e=>{ const a=e.target.closest('button[data-a]')?.dataset.a; if(!a) return;
-    if(a==='zoom'){ PE.zoom=!PE.zoom; peFit() }
+    if(a==='zoom'){ peZoom(PE.k>1.05?1:2.5) }
     else if(a==='undo'){ if(PE.undo.length){ PE.pins=JSON.parse(PE.undo.pop()); peDraw() } }
     else if(a==='clear'){ if(PE.pins.length){ PE.undo.push(JSON.stringify(PE.pins)); PE.pins=[]; peDraw() } }
     else if(a==='close') closePinEd();
     else if(a==='go') peSearch() });
+  const wr=o.querySelector('.pewrap'), d2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY), mid=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+  wr.addEventListener('touchstart',e=>{ if(e.touches.length===2){ e.preventDefault(); PE.pz={d:d2(e.touches),k:PE.k} } },{passive:false});
+  wr.addEventListener('touchmove',e=>{ if(e.touches.length===2&&PE.pz){ e.preventDefault(); const c=mid(e.touches); peZoom(PE.pz.k*d2(e.touches)/PE.pz.d,c.x,c.y) } },{passive:false});
+  wr.addEventListener('touchend',e=>{ if(PE.pz&&e.touches.length<2){ PE.pz=null; PE.pinchEnd=Date.now() } });
+  wr.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); peZoom(PE.k*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY) },{passive:false});
   const im=o.querySelector('.peimg'); if(im.complete) peFit(); else im.onload=peFit;
   peDraw(); o.querySelector('.petype button[data-t="'+PE.t+'"]').focus() }
 function peFit(){ const o=document.getElementById('pe'); if(!o) return; const wr=o.querySelector('.pewrap'), st=o.querySelector('.pestage'), ar=PE.W/PE.H;
-  let w=Math.min(wr.clientWidth-16,wr.clientHeight*ar); if(PE.zoom) w*=2; st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(w/ar)+'px';
-  o.querySelector('[data-a=zoom]').textContent=PE.zoom?'원래 크기':'확대'; o.querySelector('[data-a=zoom]').setAttribute('aria-pressed',String(PE.zoom)); peDraw() }
+  let w=Math.min(wr.clientWidth-16,wr.clientHeight*ar)*PE.k; st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(w/ar)+'px';
+  o.querySelector('[data-a=zoom]').textContent=PE.k>1.05?'원래 크기':'확대'; o.querySelector('[data-a=zoom]').setAttribute('aria-pressed',String(PE.k>1.05)); peDraw() }
+// 배율을 바꾸되 손가락(또는 마우스) 아래 지점이 그대로 있도록 스크롤을 맞춘다
+function peZoom(k,cx,cy){ const o=document.getElementById('pe'); if(!o) return; const wr=o.querySelector('.pewrap'), st=o.querySelector('.pestage');
+  k=Math.max(1,Math.min(5,k)); const r=st.getBoundingClientRect(), wrr=wr.getBoundingClientRect();
+  if(cx==null){ cx=wrr.left+wrr.width/2; cy=wrr.top+wrr.height/2 }
+  const fx=(cx-r.left)/r.width, fy=(cy-r.top)/r.height; PE.k=k; peFit();
+  const r2=st.getBoundingClientRect(); wr.scrollLeft+=r2.left+fx*r2.width-cx; wr.scrollTop+=r2.top+fy*r2.height-cy }
 function peDraw(){ const o=document.getElementById('pe'); if(!o) return; const L=o.querySelector('.pel'), h=o.querySelector('.pestage').clientHeight||300;
-  L.innerHTML=PE.pins.map((p,i)=>{ const k=Math.max(22,h*PSZ[p.t]*(0.55+0.6*p.y)*1.15); return '<img src="'+PIC[p.t]+'" alt="'+['소형','중형','초대형'][p.t]+' 핀 지우기" data-i="'+i+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%;width:'+k+'px;height:'+k+'px">' }).join('');
+  L.innerHTML=PE.pins.map((p,i)=>{ const k=Math.max(22,h/Math.sqrt(PE.k)*PSZ[p.t]*(0.55+0.6*p.y)*1.15); return '<img src="'+PIC[p.t]+'" alt="'+['소형','중형','초대형'][p.t]+' 핀 지우기" data-i="'+i+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%;width:'+k+'px;height:'+k+'px">' }).join('');
   for(const b of o.querySelectorAll('.petype button')) b.setAttribute('aria-checked',String(+b.dataset.t===PE.t));
   const n=PE.pins.length, go=o.querySelector('.go'); go.disabled=n<3; go.textContent=n<3?'핀을 3개 이상 찍어 주세요':'이 핀 '+n+'개로 다시 찾기';
   o.querySelector('[data-a=undo]').disabled=!PE.undo.length; o.querySelector('[data-a=clear]').disabled=!n }
