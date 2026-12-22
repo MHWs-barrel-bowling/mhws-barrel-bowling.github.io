@@ -144,6 +144,22 @@ ol li{background:rgba(0,0,0,.28)}
 .bar .chip,.bar .chip[aria-pressed=true]{width:100%;min-height:44px;height:44px;padding:0 4px;line-height:1.2;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
 .bar .chip[aria-pressed=true]{padding:0}.bar .chip .cs{font-size:11px;font-weight:500;opacity:.8}}
 .fbq small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.pebtn{display:flex;align-items:center;gap:6px;margin:2px 0 10px;padding:7px 12px;border-radius:10px;border:1px dashed rgba(232,196,106,.55);background:rgba(232,196,106,.06);color:var(--gold);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}
+.pebtn img{width:22px;height:22px;flex:none}.pebtn:hover,.pebtn:focus-visible{background:rgba(232,196,106,.14);outline:none}
+html.peon{overflow:hidden}
+.pe{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#0b0805;color:var(--tx)}
+.pehd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px 8px}.pehd b{font-size:17px;color:var(--gold)}.pehd span{font-size:13px;color:var(--dim)}
+.pewrap{flex:1;min-height:0;overflow:auto;display:flex;padding:0 8px}
+.pestage{position:relative;margin:auto;flex:none;cursor:crosshair;touch-action:manipulation}.peimg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pel{position:absolute;inset:0}.pel img{position:absolute;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.pebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#16110b}
+.pebar button{font:inherit;font-size:13.5px;font-weight:700;color:var(--tx);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap;min-height:40px}
+.pebar button:disabled{opacity:.4;cursor:default}
+.petype,.petools,.pemain{display:flex;gap:6px}
+.petype button{display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px}.petype img{width:30px;height:30px}
+.petype button[aria-checked=true]{border-color:var(--gold);background:rgba(232,196,106,.18);color:var(--gold)}
+.pemain .go{background:linear-gradient(#8a6a1c,#5e4510);border-color:var(--gold);color:#fff3cf}
+@media (max-width:600px){.pebar{gap:8px}.petype,.petools,.pemain{width:100%;justify-content:center}.petype button,.pemain button{flex:1;justify-content:center}.pehd span{font-size:12px}}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
@@ -278,7 +294,7 @@ async function record(ok,actual){
   const withShot=true;
   try{
     const r=await fetch(SUBMIT.url+'/rest/v1/submissions',{method:'POST',headers:{apikey:SUBMIT.key,Authorization:'Bearer '+SUBMIT.key,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:'pins1'})});
+      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:LAST.manual?'manual1':'pins1'})});
     return r.ok }catch(e){ return false } }
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
@@ -298,12 +314,12 @@ function fbBar(name){
 function showResult(name,why,alts,how,fb,det){
   const c=byName(name); if(!c) return; const ask=fb!==false&&canSubmit()&&LAST&&!LAST.done;
   res.innerHTML='<h2 class="fh"><img src="a/ok.png" alt="">'+esc(title(c))+' 같아요<button class="clr" id="clr" type="button"><img src="a/no.png" alt="">지우기</button></h2>'
-    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')+(det?'<details class="det"><summary>자세히</summary>'+esc(det)+'</details>':'')
+    +(why?'<p class="why">'+esc(why)+'</p>':'')+(how?'<p class="why">'+esc(how)+'</p>':'')+(det?'<details class="det"><summary>자세히</summary>'+esc(det)+'</details>':'')+(LAST&&LAST.img?'<button type="button" class="pebtn" id="pebtn"><img src="a/pin_m.png" alt="">인식이 이상하면 핀을 직접 찍어서 다시 찾기</button>':'')
     +(ask?'<div class="fb"></div>':'')
     +(alts.length?'<div class="alts">아니라면 → '+alts.map(n=>'<button type="button" data-n="'+esc(n)+'">'+esc(title(byName(n)))+'</button>').join('')+'</div>':'')+card(c);
   if(ask) fbBar(name);
   res.querySelectorAll('.alts button').forEach(b=>b.onclick=async()=>{ const v=b.dataset.n; const sv=await record(false,v); showResult(v,'',[name,...alts.filter(x=>x!==v)].slice(0,4),sv?'학습데이터에 저장했어요':'',false) });
-  document.getElementById('clr').onclick=reset }
+  document.getElementById('clr').onclick=reset; const pb=document.getElementById('pebtn'); if(pb) pb.onclick=openPinEd }
 function reset(){ runId++; LAST=null; busy(false); drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
 let PINS=null, MATCH=null;
@@ -313,15 +329,15 @@ async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MA
     let refs=Array.isArray(live)&&live.length?live.map(x=>({n:String(x.course),...x.feat})):null;
     if(!refs) refs=(await (await fetch('pins.json')).json()).refs;
     PINS={protos:r.protos,terr:r.terr,refs:m.unpack(refs,r.terr)} } return m }
-function drawPins(pins){
-  const sh=drop.querySelector('.shot'); if(!sh) return; drop.querySelector('.pinlayer')?.remove();
-  const box=document.createElement('div'); box.className='pinlayer';
+function drawPins(pins,box){
+  const sh=drop.querySelector('.shot'); if(!sh) return; const IW=sh.naturalWidth||1, IH=sh.naturalHeight||1; box=box||{x:0,y:0,w:IW,h:IH}; drop.querySelector('.pinlayer')?.remove();
+  const L=document.createElement('div'); L.className='pinlayer';
   const cw=drop.clientWidth, ch=drop.clientHeight, ar=sh.naturalWidth/sh.naturalHeight; let w=cw,h=cw/ar; if(h>ch){ h=ch; w=ch*ar }
-  Object.assign(box.style,{left:(cw-w)/2+'px',top:(ch-h)/2+'px',width:w+'px',height:h+'px'});
+  Object.assign(L.style,{left:(cw-w)/2+'px',top:(ch-h)/2+'px',width:w+'px',height:h+'px'});
   const ic=['a/pin_s.png','a/pin_m.png','a/pin_l.png'], sz=[0.045,0.055,0.075];
   for(const p of pins){ const d=new Image(); d.src=ic[p.t]; d.alt=''; const k=Math.max(14,h*sz[p.t]*(0.55+0.6*p.py));
-    Object.assign(d.style,{left:(p.px*100)+'%',top:(p.py*100)+'%',width:k+'px',height:k+'px'}); box.append(d) }
-  drop.append(box) }
+    Object.assign(d.style,{left:((box.x+p.px*box.w)/IW*100)+'%',top:((box.y+p.py*box.h)/IH*100)+'%',width:k+'px',height:k+'px'}); L.append(d) }
+  drop.append(L) }
 // 인식 모델은 사이트에 들어오면 미리 받아 둔다
 setTimeout(()=>{ matcher().then(m=>m.loadModel()).catch(()=>{}) },800);
 const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -340,27 +356,71 @@ async function analyze(file){
   if(!img.naturalWidth){ busy(false); res.innerHTML='<p class="msg">이미지를 읽지 못했어요. 다른 파일로 해 주세요.</p>'; return }
   await nextPaint(); if(id!==runId) return;
   const st=t=>{ const el=document.getElementById('st'); if(el&&id===runId) el.textContent=t };
-  let ranked, pins;
+  let ranked, pins, G, Tq, box;
   try{
     const m=await matcher();
     await m.loadModel();
     const P=await m.patchFeatures(img); if(id!==runId) return;
-    pins=m.findPins(P,PINS.protos);
-    drawPins(pins);
+    pins=m.findPins(P,PINS.protos); box=m.trimBox(img);
+    drawPins(pins,box);
     await new Promise(r=>setTimeout(r,30));
-    const G=await m.globalFeature(img); if(id!==runId) return;
-    const Tq=PINS.terr?m.terrainCells(P,PINS.protos,PINS.terr):null;
+    G=await m.globalFeature(img); if(id!==runId) return;
+    Tq=PINS.terr?m.terrainCells(P,PINS.protos,PINS.terr):null;
     ranked=m.rank(pins,PINS.refs,G,Tq);
   }catch(e){ if(id!==runId) return; console.error(e);
     busy(false); res.innerHTML='<h2 class="fh"><img src="a/no.png" alt="">인식 모델을 불러오지 못했어요</h2><p class="msg">네트워크를 확인하고 다시 넣어 주세요. 코스를 직접 고르려면 아래 목록에서 찾아 주세요.</p>'; return }
   if(id!==runId) return; busy(false);
+  finish(ranked,{pins,img,G,Tq,box,url,manual:false});
+}
+function finish(ranked,ctx){
   const top=ranked.slice(0,8).map(r=>r[0]), s0=ranked[0][2], c0=ranked[0][1], c1=ranked[1]?ranked[1][1]:-9, sure=s0>=0.5&&c0-c1>=0.5;
-  const cnt=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
-  LAST={guess:top[0],method:'pins',conf:Math.round(s0*1000)/1000,top,pins,img,done:false};
-  const how=sure?'이 코스가 확실해요':'비슷한 코스가 있어요. 아래 후보도 확인해 주세요.';
-  const det='찾은 핀: 소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 초대형 '+cnt[2]+' / 핀 배치 일치도 '+Math.round(s0*100)+'% (바위·지형 생김새도 함께 비교)';
+  const cnt=[0,1,2].map(k=>ctx.pins.filter(p=>p.t===k).length);
+  LAST={...ctx,guess:top[0],conf:Math.round(s0*1000)/1000,top,done:false};
+  const how=(ctx.manual?'직접 찍은 핀으로 찾았어요. ':'')+(sure?'이 코스가 확실해요':'비슷한 코스가 있어요. 아래 후보도 확인해 주세요.');
+  const det=(ctx.manual?'직접 찍은 핀: ':'찾은 핀: ')+'소형 '+cnt[0]+' · 중형 '+cnt[1]+' · 초대형 '+cnt[2]+' / 핀 배치 일치도 '+Math.round(s0*100)+'% (바위·지형 생김새도 함께 비교)';
   showResult(top[0],'',top.slice(1,4),how,undefined,det);
 }
+// ---------- 핀 직접 찍기 ----------
+const PIC=['a/pin_s.png','a/pin_m.png','a/pin_l.png'], PSZ=[0.045,0.055,0.075];
+let PE=null;
+function openPinEd(){ if(!LAST||!LAST.img) return; const img=LAST.img, W=img.naturalWidth, H=img.naturalHeight, b=LAST.box||{x:0,y:0,w:W,h:H};
+  PE={t:1,zoom:false,undo:[],W,H,b,pins:LAST.pins.map(p=>({x:(b.x+p.px*b.w)/W,y:(b.y+p.py*b.h)/H,t:p.t}))};
+  const o=document.createElement('div'); o.id='pe'; o.className='pe'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','핀 직접 찍기');
+  o.innerHTML='<div class="pehd"><b>핀 직접 찍기</b><span>빈 곳을 누르면 핀이 생기고, 찍힌 핀을 누르면 지워져요.</span></div>'
+    +'<div class="pewrap"><div class="pestage"><img class="peimg" alt="스크린샷" src="'+LAST.url+'"><div class="pel"></div></div></div>'
+    +'<div class="pebar"><div class="petype" role="radiogroup" aria-label="찍을 핀 종류">'+['소형','중형','초대형'].map((n,k)=>'<button type="button" role="radio" data-t="'+k+'"><img src="'+PIC[k]+'" alt="">'+n+'</button>').join('')+'</div>'
+    +'<div class="petools"><button type="button" data-a="zoom">확대</button><button type="button" data-a="undo">되돌리기</button><button type="button" data-a="clear">모두 지우기</button></div>'
+    +'<div class="pemain"><button type="button" data-a="close">취소</button><button type="button" class="go" data-a="go">이 핀으로 다시 찾기</button></div></div>';
+  document.body.append(o); document.documentElement.classList.add('peon');
+  o.querySelector('.petype').onclick=e=>{ const x=e.target.closest('button'); if(x){ PE.t=+x.dataset.t; peDraw() } };
+  o.querySelector('.pestage').onclick=e=>{ const st=e.currentTarget, pin=e.target.closest('.pel img');
+    PE.undo.push(JSON.stringify(PE.pins));
+    if(pin){ PE.pins.splice(+pin.dataset.i,1) }
+    else { const r=st.getBoundingClientRect(); PE.pins.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:PE.t}) }
+    peDraw() };
+  o.querySelector('.pebar').addEventListener('click',e=>{ const a=e.target.closest('button[data-a]')?.dataset.a; if(!a) return;
+    if(a==='zoom'){ PE.zoom=!PE.zoom; peFit() }
+    else if(a==='undo'){ if(PE.undo.length){ PE.pins=JSON.parse(PE.undo.pop()); peDraw() } }
+    else if(a==='clear'){ if(PE.pins.length){ PE.undo.push(JSON.stringify(PE.pins)); PE.pins=[]; peDraw() } }
+    else if(a==='close') closePinEd();
+    else if(a==='go') peSearch() });
+  const im=o.querySelector('.peimg'); if(im.complete) peFit(); else im.onload=peFit;
+  peDraw(); o.querySelector('.petype button[data-t="'+PE.t+'"]').focus() }
+function peFit(){ const o=document.getElementById('pe'); if(!o) return; const wr=o.querySelector('.pewrap'), st=o.querySelector('.pestage'), ar=PE.W/PE.H;
+  let w=Math.min(wr.clientWidth-16,wr.clientHeight*ar); if(PE.zoom) w*=2; st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(w/ar)+'px';
+  o.querySelector('[data-a=zoom]').textContent=PE.zoom?'원래 크기':'확대'; o.querySelector('[data-a=zoom]').setAttribute('aria-pressed',String(PE.zoom)); peDraw() }
+function peDraw(){ const o=document.getElementById('pe'); if(!o) return; const L=o.querySelector('.pel'), h=o.querySelector('.pestage').clientHeight||300;
+  L.innerHTML=PE.pins.map((p,i)=>{ const k=Math.max(22,h*PSZ[p.t]*(0.55+0.6*p.y)*1.15); return '<img src="'+PIC[p.t]+'" alt="'+['소형','중형','초대형'][p.t]+' 핀 지우기" data-i="'+i+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%;width:'+k+'px;height:'+k+'px">' }).join('');
+  for(const b of o.querySelectorAll('.petype button')) b.setAttribute('aria-checked',String(+b.dataset.t===PE.t));
+  const n=PE.pins.length, go=o.querySelector('.go'); go.disabled=n<3; go.textContent=n<3?'핀을 3개 이상 찍어 주세요':'이 핀 '+n+'개로 다시 찾기';
+  o.querySelector('[data-a=undo]').disabled=!PE.undo.length; o.querySelector('[data-a=clear]').disabled=!n }
+function closePinEd(){ document.getElementById('pe')?.remove(); document.documentElement.classList.remove('peon'); PE=null }
+async function peSearch(){ const {W,H,b}=PE, ar=b.w/b.h;
+  const pins=PE.pins.map(p=>{ const px=(p.x*W-b.x)/b.w, py=(p.y*H-b.y)/b.h; return {X:(px-0.5)*ar,Y:py,t:p.t,px,py} }).filter(p=>p.px>=0&&p.px<=1&&p.py>=0&&p.py<=1);
+  closePinEd(); const m=await matcher(); const ctx={...LAST,pins,manual:true}; drawPins(pins,b);
+  finish(m.rank(pins,PINS.refs,LAST.G,LAST.Tq),ctx); res.scrollIntoView({block:'start',behavior:'smooth'}) }
+addEventListener('resize',()=>{ if(PE) peFit() });
+document.addEventListener('keydown',e=>{ if(!PE) return; if(e.key==='Escape') closePinEd(); else if(e.key==='1'||e.key==='2'||e.key==='3'){ PE.t=+e.key-1; peDraw() } else if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); document.querySelector('#pe [data-a=undo]').click() } });
 drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
 fileIn.onchange=()=>{ analyze(fileIn.files[0]); fileIn.value='' };
 const camIn=document.getElementById('camin'); document.getElementById('camb').onclick=()=>camIn.click(); camIn.onchange=()=>{ if(camIn.files[0]) analyze(camIn.files[0]); camIn.value='' };
