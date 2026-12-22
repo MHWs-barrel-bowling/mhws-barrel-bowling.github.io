@@ -160,6 +160,9 @@ html.peon{overflow:hidden}
 .petype button[aria-checked=true]{border-color:var(--gold);background:rgba(232,196,106,.18);color:var(--gold)}
 .pemain .go{background:linear-gradient(#8a6a1c,#5e4510);border-color:var(--gold);color:#fff3cf}
 @media (max-width:600px){.pebar{gap:8px}.petype,.petools,.pemain{width:100%;justify-content:center}.petype button,.pemain button{flex:1;justify-content:center}.pehd span{font-size:12px}}
+.again{display:none;align-self:flex-end;align-items:center;gap:5px;padding:5px 12px 5px 8px;border-radius:999px;border:1px solid rgba(232,196,106,.5);background:rgba(232,196,106,.08);color:var(--gold);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.again img{width:20px;height:20px}.again:hover,.again:focus-visible{background:rgba(232,196,106,.18);outline:none}
+.dl.done .again{display:inline-flex}.dl.done .camb{display:none!important}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
 </style></head><body>
 <div class="wrap">
@@ -173,7 +176,7 @@ html.peon{overflow:hidden}
 
 <div class="fest" id="fest" hidden></div>
 <section class="finder" aria-label="스크린샷으로 코스 찾기">
-<div class="dl"><div class="drop" id="drop" tabindex="0" role="button" aria-label="인게임 스크린샷 올리기">
+<div class="dl" id="dl"><button type="button" class="again" id="again"><img src="a/cam.png" alt="">다른 이미지로 찾기</button><div class="drop" id="drop" tabindex="0" role="button" aria-label="인게임 스크린샷 올리기">
 <img class="ph" src="a/img.png" alt=""><b>인게임 스크린샷 넣기</b><span class="pc">눌러서 고르거나, 끌어다 놓거나, 붙여넣기(Ctrl+V)</span><span class="mo">눌러서 앨범에서 고르기</span><span class="tip">던지기 시작 위치에서 정면으로 찍어 주세요</span>
 <input id="file" type="file" accept="image/*" hidden>
 </div>
@@ -320,7 +323,7 @@ function showResult(name,why,alts,how,fb,det){
   if(ask) fbBar(name);
   res.querySelectorAll('.alts button').forEach(b=>b.onclick=async()=>{ const v=b.dataset.n; const sv=await record(false,v); showResult(v,'',[name,...alts.filter(x=>x!==v)].slice(0,4),sv?'학습데이터에 저장했어요':'',false) });
   document.getElementById('clr').onclick=reset; const pb=document.getElementById('pebtn'); if(pb) pb.onclick=openPinEd }
-function reset(){ runId++; LAST=null; busy(false); drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
+function reset(){ runId++; LAST=null; document.getElementById('dl').classList.remove('done'); busy(false); drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove(); drop.classList.remove('on');
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">지금 코스 찾기</h2><p class="msg">시작 위치에서 핀 배치가 보이게 찍은 스크린샷을 넣으면, 어느 코스인지 찾아서 공략을 바로 보여 줘요.</p>' }
 let PINS=null, MATCH=null;
 async function matcher(){ if(!MATCH) MATCH=import('./pins.js'); const m=await MATCH; if(!PINS){ // 인식 기본값과 최신 기준 데이터를 동시에 받는다. 기준 데이터를 못 받으면 저장된 파일로
@@ -348,7 +351,7 @@ async function analyze(file){
   const url=URL.createObjectURL(file);
   // 바로 반응: 사진을 먼저 보여 주고 분석 표시를 띄운 뒤 무거운 작업을 시작한다
   drop.querySelector('.shot')?.remove(); drop.querySelector('.pinlayer')?.remove();
-  const sh=new Image(); sh.className='shot'; sh.alt='올린 스크린샷'; sh.src=url; drop.append(sh); drop.classList.add('on'); busy(true);
+  const sh=new Image(); sh.className='shot'; sh.alt='올린 스크린샷'; sh.src=url; drop.append(sh); drop.classList.add('on'); document.getElementById('dl').classList.add('done'); busy(true);
   res.innerHTML='<h2 class="fh"><img src="a/bowl.png" alt="">분석 중</h2><p class="msg"><span class="spin"></span><span id="st">이미지 분석 중…</span></p>';
   const r=drop.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) drop.scrollIntoView({block:'center',behavior:'smooth'});
   await nextPaint(); if(id!==runId) return;
@@ -432,7 +435,7 @@ async function peSearch(){ const {W,H,b}=PE, ar=b.w/b.h;
   finish(m.rank(pins,PINS.refs,LAST.G,LAST.Tq),ctx); res.scrollIntoView({block:'start',behavior:'smooth'}) }
 addEventListener('resize',()=>{ if(PE) peFit() });
 document.addEventListener('keydown',e=>{ if(!PE) return; if(e.key==='Escape') closePinEd(); else if(e.key==='1'||e.key==='2'||e.key==='3'){ PE.t=+e.key-1; peDraw() } else if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); document.querySelector('#pe [data-a=undo]').click() } });
-drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
+drop.onclick=()=>fileIn.click(); document.getElementById('again').onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click() } };
 fileIn.onchange=()=>{ analyze(fileIn.files[0]); fileIn.value='' };
 const camIn=document.getElementById('camin'); document.getElementById('camb').onclick=()=>camIn.click(); camIn.onchange=()=>{ if(camIn.files[0]) analyze(camIn.files[0]); camIn.value='' };
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('on') }));
