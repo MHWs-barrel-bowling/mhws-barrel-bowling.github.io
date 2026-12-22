@@ -365,6 +365,8 @@ async function analyze(file){
     await m.loadModel();
     const P=await m.patchFeatures(img); if(id!==runId) return;
     pins=m.findPins(P,PINS.protos); box=m.trimBox(img);
+    // 모니터를 찍은 사진처럼 흐릿하면 핀이 거의 안 잡힌다. 그럴 때만 기준을 낮춰 다시 찾는다
+    for(const o of [{th:0.42,tt:0.5},{th:0.36,tt:0.45}]) if(pins.length<5) pins=m.findPins(P,PINS.protos,o);
     drawPins(pins,box);
     await new Promise(r=>setTimeout(r,30));
     G=await m.globalFeature(img); if(id!==runId) return;

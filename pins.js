@@ -16,14 +16,31 @@ export function loadModel(onProgress) {
 }
 
 const PW = 896, PS = 14;
+// 모니터를 폰으로 찍은 사진처럼 게임 화면 바깥에 하얀 웹페이지·여백이 있으면 그 부분을 먼저 잘라 낸다
+function screenBox(img, W, H) {
+  const N = 128, c = document.createElement('canvas'); c.width = N; c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data, page = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); page[i] = (r + g + b) / 3 > 165 && mx - mn < 45 ? 1 : 0 }
+  const run = (n, isPage) => { let best = [0, n], cur = -1; for (let i = 0; i <= n; i++) { const p = i === n || isPage(i); if (!p && cur < 0) cur = i; if (p && cur >= 0) { if (i - cur > best[1] - best[0] || best[1] - best[0] === n) best = [cur, i]; cur = -1 } } return best };
+  let any = false; for (let i = 0; i < N; i++) { let s = 0; for (let y = 0; y < N; y++) s += page[y * N + i]; if (s > 0.8 * N) { any = true; break } }
+  for (let i = 0; i < N && !any; i++) { let s = 0; for (let k = 0; k < N; k++) s += page[i * N + k]; if (s > 0.8 * N) any = true }
+  if (!any) return { x: 0, y: 0, w: W, h: H };
+  const [x0, x1] = run(N, i => { let s = 0; for (let y = 0; y < N; y++) s += page[y * N + i]; return s > 0.8 * N });
+  const [y0, y1] = run(N, j => { let s = 0; for (let i = x0; i < x1; i++) s += page[j * N + i]; return s > 0.8 * (x1 - x0) });
+  if ((x1 - x0) * (y1 - y0) < 0.3 * N * N) return { x: 0, y: 0, w: W, h: H };
+  const px = Math.round, sx = W / N, sy = H / N, m = 1; // 경계 한 칸 안쪽으로
+  const bx = Math.min(x1, x0 + (x0 > 0 ? m : 0)), ex = Math.max(bx + 1, x1 - (x1 < N ? m : 0)), by = Math.min(y1, y0 + (y0 > 0 ? m : 0)), ey = Math.max(by + 1, y1 - (y1 < N ? m : 0));
+  return { x: px(bx * sx), y: px(by * sy), w: px((ex - bx) * sx), h: px((ey - by) * sy) };
+}
 // letterbox (black bars) top and bottom are cut off first
 export function trimBox(img) {
-  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, S = screenBox(img, W, H);
   const c = document.createElement('canvas'); c.width = 64; c.height = 128;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 64, 128);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, S.x, S.y, S.w, S.h, 0, 0, 64, 128);
   const d = x.getImageData(0, 0, 64, 128).data, row = y => { let s = 0; for (let i = 0; i < 64; i++) s += d[(y * 64 + i) * 4] + d[(y * 64 + i) * 4 + 1] + d[(y * 64 + i) * 4 + 2]; return s / 192 };
   let t = 0, b = 127; while (t < 42 && row(t) < 12) t++; while (b > 85 && row(b) < 12) b--;
-  return { x: 0, y: Math.round(t / 128 * H), w: W, h: Math.round((b - t + 1) / 128 * H) };
+  return { x: S.x, y: S.y + Math.round(t / 128 * S.h), w: S.w, h: Math.round((b - t + 1) / 128 * S.h) };
 }
 
 // patch features of the whole image, each unit length: {f, gh, gw, ar}
@@ -83,7 +100,7 @@ export function findPins(P, protos, opts = {}) {
   }
   const cand = [];
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
-    const v = best[y * gw + x]; if (v <= (cls[y * gw + x] === 2 ? Math.max(th, 0.6) : th)) continue;
+    const v = best[y * gw + x]; if (v <= (cls[y * gw + x] === 2 ? (opts.tt ?? Math.max(th, 0.6)) : th)) continue;
     let peak = true;
     for (let dy = -1; dy <= 1 && peak; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw && best[yy * gw + xx] > v) { peak = false; break } }
     if (!peak) continue;
