@@ -306,6 +306,12 @@ async function loadToday(){ const h={apikey:'sb_publishable_O24S9Ly6xl5dXjTnNYd8
   el.hidden=false; TODAY=c.n; render() }
 loadToday();
 
+// ---------- 방문자 수 (브라우저마다 임의 번호만 보냄, 화면을 보고 있을 때 1분마다) ----------
+(()=>{ let v; try{ v=localStorage.getItem('vid'); if(!v){ v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); localStorage.setItem('vid',v) } }catch(e){ v=Math.random().toString(36).slice(2)+Date.now().toString(36) }
+  const K='sb_publishable_O24S9Ly6xl5dXjTnNYd8PQ_cU6k1uLP';
+  const ping=()=>{ if(document.visibilityState!=='visible') return; fetch('https://zvqlabtyxrasvntyxqik.supabase.co/rest/v1/rpc/ping',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({v})}).catch(()=>{}) };
+  ping(); setInterval(ping,60000); document.addEventListener('visibilitychange',ping) })();
+
 // ---------- 스크린샷으로 코스 찾기 ----------
 // 1) 화면 배치·색 특징을 원본 공략 스크린샷 특징과 비교해 후보를 고르고
 // 2) Claude에게 스크린샷과 후보 코스 설명을 보내 최종 판단
