@@ -168,7 +168,8 @@ html.peon{overflow:hidden}
 .today button{flex:none;align-self:center;font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:rgba(232,196,106,.1);border:1px solid rgba(232,196,106,.55);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .today button:hover,.today button:focus-visible{background:rgba(232,196,106,.22);outline:none}
 @media (max-width:480px){.today{font-size:14px;gap:10px;padding:10px}.today>img{width:34px;height:34px}.today button{padding:6px 11px;font-size:13px}}
-.card.tc{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(232,196,106,.35)}.tdtag{flex:none;align-self:center;padding:2px 9px;border-radius:999px;background:var(--gold);color:#2a1d0c;font-size:12.5px;font-weight:800}
+.card.tc{position:relative}.card.tc::after{content:'';position:absolute;inset:-36px;border:24px solid transparent;border-image:url(a/frame_gold.png) 24 / 24px stretch;pointer-events:none}
+.tdtag{flex:none;align-self:center;width:46px;height:22px}
 .card.flash{animation:cflash 1.6s ease-out}@keyframes cflash{0%,30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--gold)}}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
@@ -272,7 +273,7 @@ function card(c){
   const st=gr?'<div class="st">'+df+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
   const s=c.s.length?'<ol>'+c.s.map((x,i)=>'<li><div class="ch"><img src="a/hex.png" alt="">'+(i+1)+'구</div><span class="n"><img src="a/'+PI[(c.t&&c.t[i])||'s']+'.png" alt="'+PL((c.t&&c.t[i])||'s')+'" title="'+PL((c.t&&c.t[i])||'s')+' 노림">'+'</span><div><span><img src="a/stand.png" alt="서는 위치" title="서는 위치">'+esc(x[0])+'</span><em><img src="a/aim.png" alt="조준하는 곳" title="조준하는 곳">'+esc(x[1])+'</em></div></li>').join('')+'</ol>':'<div class="na">글로 정리된 족보가 없어요. 영상을 참고하세요.</div>';
   const lk=(c.p.length?'<div class="gl">'+c.p.map((u,i)=>'<a class="dc" href="'+u+'" target="_blank" rel="noopener"><img src="a/dcpaw.png" alt="">갤 공략'+(c.p.length>1?' '+(i+1):'')+' 보기</a>').join('')+'</div>':'')+'<div class="lk">'+(c.x||[]).map(a=>'<a class="jp" href="'+a[1]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a>').join('')+c.v.map((u,i)=>'<a class="yt" href="'+u+'" target="_blank" rel="noopener">▶ 영상'+(c.v.length>1?' '+(i+1):'')+'</a>').join('')+'</div>';
-  return '<article id="c-'+esc(c.n)+'" class="card'+(gr&&gr[2]===0?' top':'')+(c.n===TODAY?' tc':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+(c.n===TODAY?'<span class="tdtag">오늘</span>':'')+tag+INFO+'</div>'+st+lk+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+'</article>' }
+  return '<article id="c-'+esc(c.n)+'" class="card'+(gr&&gr[2]===0?' top':'')+(c.n===TODAY?' tc':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+(c.n===TODAY?'<img class="tdtag" src="a/tag_today.png" alt="오늘">':'')+tag+INFO+'</div>'+st+lk+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+'</article>' }
 // 축제 기간 (한국 시간). 새 축제 일정이 나오면 여기에 추가
 const FESTS=[{g:'겨울',s:'2026-12-02T09:00:00+09:00',e:'2027-01-13T08:59:00+09:00'}];
 const NOWF=FESTS.find(f=>{ const t=Date.now(); return t>=Date.parse(f.s)&&t<=Date.parse(f.e) });
