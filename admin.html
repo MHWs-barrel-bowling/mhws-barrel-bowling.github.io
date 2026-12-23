@@ -164,7 +164,7 @@ summary.ib::-webkit-details-marker{display:none}
   header.bar .views{order:3;flex-basis:100%}
   header.bar .ctools{order:4;flex-basis:100%;margin:0;justify-content:flex-end}
 }
-</style>
+.own{color:var(--gold,#e8c46a)}</style>
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -199,7 +199,7 @@ summary.ib::-webkit-details-marker{display:none}
 <button type="button" id="edundo" title="되돌리기 (Ctrl+Z)">되돌리기</button><button type="button" id="edclear">핀 모두 지우기</button><span class="hint" id="edcnt"></span>
 <span class="sp"></span>
 <label class="course" style="min-width:220px"><span>코스</span><select id="edcourse"></select></label>
-<button type="button" id="edprev" title="저장하고 이전 (←)">◀ 이전</button><button type="button" id="ednext" title="저장하고 다음 (→)">다음 ▶</button><button type="button" id="edcancel">닫기</button><button type="button" id="edapprove" hidden>저장하고 인식 데이터로 추가</button><button type="button" id="edpass" hidden title="단축키 P · 핀을 고쳤다면 저장하고 통과">이대로 통과</button><button type="button" id="edunnew" hidden title="수정 안 한 새 스크린샷으로 되돌려요">NEW로 되돌리기</button><button type="button" class="save" id="edsave" title="Ctrl+S">저장</button>
+<button type="button" id="edprev" title="저장하고 이전 (←)">◀ 이전</button><button type="button" id="ednext" title="저장하고 다음 (→)">다음 ▶</button><button type="button" id="edcancel">닫기</button><button type="button" id="edkeep" hidden>저장하고 기준 사진으로 등록</button><button type="button" id="edapprove" hidden>저장하고 인식 데이터로 추가</button><button type="button" id="edpass" hidden title="단축키 P · 핀을 고쳤다면 저장하고 통과">이대로 통과</button><button type="button" id="edunnew" hidden title="수정 안 한 새 스크린샷으로 되돌려요">NEW로 되돌리기</button><button type="button" class="save" id="edsave" title="Ctrl+S">저장</button>
 </div>
 <p class="hint" id="edhint"></p>
 <div class="stage" id="stage"><img class="shot" id="edimg" alt="스크린샷"></div>
@@ -236,7 +236,7 @@ async function loadRefs(){ const {data,error}=await sb.from('refs').select('id,c
 // 제보는 누구나 보낼 수 있으니 화면에 넣기 전에 형식을 검사한다
 const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
 const STATUSES=['pending','applied','rejected','excluded'], THUMB={};
-const cleanSub=x=>({id:+x.id, created_at:x.created_at, guess:String(x.guess||''), actual:String(x.actual||''), ok:!!x.ok, score:+x.score||0,
+const cleanSub=x=>({id:+x.id, created_at:x.created_at, guess:String(x.guess||''), actual:String(x.actual||''), ok:!!x.ok, score:+x.score||0, ver:String(x.ver||''),
   pins:Array.isArray(x.pins)?x.pins.slice(0,200).map(p=>Array.isArray(p)?p.map(Number):[0,0,0,0,0]):[], status:STATUSES.includes(x.status)?x.status:'pending', edited:x.edited||null, thumb:THUMB[x.id]||''});
 async function loadSubs(){ const {data,error}=await sb.from('submissions').select('id,created_at,guess,actual,ok,score,pins,status,edited,ver').neq('ver','test').order('id'); if(error) throw error;
   const need=data.filter(x=>x.status==='pending').map(x=>x.id).filter(id=>!(id in THUMB));
@@ -291,12 +291,12 @@ function renderSubs(){
   CUR={kind:'sub',ids:L.filter(s=>s.status!=='applied'&&s.thumb).map(s=>s.id)};
   $('sgrid').innerHTML=L.length?L.map(s=>{ const pins=subPins(s), st=s.status||'pending', n=[0,1,2].map(k=>pins.filter(p=>p.t===k).length);
     return '<article class="card" data-id="'+s.id+'"><div class="pic">'+(s.thumb?'<img class="shot" src="'+s.thumb+'" alt="제보 스크린샷">':'')+'<div class="layer">'+layer(pins)+'</div>'+(s.thumb?'':'<span class="badge">'+(st==='pending'?'스크린샷 없음':'사진 삭제됨')+'</span>')+'</div>'
-     +'<div class="body"><div class="row"><span>#'+s.id+' · '+when(s.created_at)+'</span><span class="pill s-'+st+'">'+SST[st]+'</span></div>'
+     +'<div class="body"><div class="row"><span>#'+s.id+' · '+when(s.created_at)+(isOwn(s)?' · <b class="own">내 제보</b>':'')+'</span><span class="pill s-'+st+'">'+SST[st]+'</span></div>'
      +'<div class="row"><span>인식 <b>'+esc(NAME[s.guess]||s.guess)+'</b> · '+(s.ok?'맞다고 함':'틀리다고 함')+'</span><span>일치도 '+Math.round((+s.score||0)*100)+'%</span></div>'
      +'<div class="row"><span>소형 '+n[0]+' · 중형 '+n[1]+' · 토템 '+n[2]+'</span>'+(s.edited?'<span>핀 수정 '+when(s.edited)+'</span>':'')+'</div>'
      +'<label class="course"><span>코스</span><select data-a="course"'+(st==='applied'?' disabled':'')+'>'+COURSES.map(([k,v])=>'<option value="'+esc(k)+'"'+(k===s.actual?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'
      +'<div class="acts"><button type="button" data-a="edit"'+(st==='applied'||!s.thumb?' disabled':'')+'>핀 편집</button></div>'
-     +(st==='pending'?'<div class="acts"><button type="button" class="ok" data-a="ok"'+(s.thumb?'':' disabled')+'>인식 데이터로 추가</button><button type="button" class="no" data-a="no">거절</button></div>'
+     +(st==='pending'?(isOwn(s)?'<div class="acts"><button type="button" class="ok" data-a="keep"'+(s.thumb?'':' disabled')+'>기준 사진으로 등록 (사진 유지)</button></div>':'')+'<div class="acts"><button type="button" class="ok" data-a="ok"'+(s.thumb?'':' disabled')+'>인식 데이터로 추가</button><button type="button" class="no" data-a="no">거절</button></div>'
        :st==='applied'?'<div class="acts"><button type="button" class="no" data-a="out">인식 데이터에서 빼기</button></div>':'')+'</div></article>' }).join('')
     :'<div class="empty">이 상태의 제보가 없어요.</div>';
   fitLayers($('sgrid'));
@@ -351,7 +351,7 @@ function openEditor(r,kind){ if(!r.img){ flash('사진을 아직 불러오지 �
   ED={id:r.id,kind,pins:(r.pins||[]).map(p=>({x:+p.x,y:+p.y,t:p.t|0})),course:r.course,img:r.img,w:r.w,h:r.h}; ED.orig=snap(); UNDO=[];
   $('edt').textContent=kind==='sub'?'제보 #'+r.id+' 핀 편집':'핀 편집 · '+(NAME[r.course]||r.course);
   $('edcourse').innerHTML=COURSES.map(([k,v])=>'<option value="'+esc(k)+'"'+(k===r.course?' selected':'')+'>'+esc(v)+'</option>').join('');
-  $('edapprove').hidden=kind!=='sub';
+  $('edapprove').hidden=kind!=='sub'; $('edkeep').hidden=!(kind==='sub'&&isOwn(SUBS.find(x=>x.id===r.id)||{}));
   const nw=kind==='ref'&&isNew(r); $('edpass').hidden=!nw; $('edunnew').hidden=kind!=='ref'||nw;
   const i=CUR.kind===kind?CUR.ids.indexOf(r.id):-1; $('edprev').disabled=i<=0; $('ednext').disabled=i<0||i>=CUR.ids.length-1;
   $('edimg').src=r.img; setMode(MODE==='del'||/^[012]$/.test(MODE)?MODE:'move'); drawEd(); $('ed').hidden=false }
@@ -407,6 +407,8 @@ $('edpass').onclick=async()=>{ if(!ED) return; const E=ED, course=$('edcourse').
 $('edunnew').onclick=async()=>{ if(!ED) return; const r=REFS.find(x=>x.id===ED.id); if(!r) return;
   await work('되돌리는 중…',async()=>{ const q=await sb.from('refs').update({updated:r.added}).eq('id',r.id); if(q.error) throw q.error; r.updated=r.added }).catch(()=>{});
   $('edunnew').hidden=true; $('edpass').hidden=false; flash('NEW로 되돌렸어요.') };
+$('edkeep').onclick=async()=>{ const E=ED, course=$('edcourse').value; $('ed').hidden=true; ED=null;
+  await work('저장하고 기준 사진으로 등록하는 중…',async()=>{ await saveEd(E,course); await approve(SUBS.find(x=>x.id===E.id),true) }).catch(()=>{}) };
 $('edapprove').onclick=async()=>{ const E=ED, course=$('edcourse').value; $('ed').hidden=true; ED=null;
   await work('저장하고 인식 데이터로 추가하는 중…',async()=>{ await saveEd(E,course); await approve(SUBS.find(x=>x.id===E.id)) }).catch(()=>{}) };
 document.addEventListener('keydown',e=>{
@@ -432,14 +434,19 @@ $('sgrid').addEventListener('click',async e=>{ const b=e.target.closest('button[
   const a=b.dataset.a;
   if(a==='edit'){ const im=s.thumb&&await loadImg(s.thumb); openEditor({id:s.id,img:s.thumb,w:im.naturalWidth,h:im.naturalHeight,course:s.actual,pins:subPins(s)},'sub'); return }
   b.disabled=true;
-  if(a==='ok') await work('기준 사진으로 추가하고 인식 데이터 계산 중…',()=>approve(s)).catch(()=>{});
+  if(a==='ok') await work('인식 데이터 계산 중…',()=>approve(s)).catch(()=>{});
+  else if(a==='keep') await work('기준 사진으로 등록하고 인식 데이터 계산 중…',()=>approve(s,true)).catch(()=>{});
   else if(a==='no'){ b.disabled=false; ask('거절할까요? 제보 사진은 바로 지워져서 되돌릴 수 없어요.','거절',()=>work('저장 중…',async()=>{ const q=await sb.from('submissions').update({status:'rejected',thumb:null}).eq('id',s.id); if(q.error) throw q.error; delete THUMB[s.id]; await reload() }).catch(()=>{})) }
-  else if(a==='out'){ b.disabled=false; ask('이 제보를 인식 데이터에서 뺄까요? 사진이 없어서 다시 추가할 수 없어요.','빼기',()=>work('저장 중…',async()=>{ await sb.from('refs').delete().eq('id','s'+s.id); const q=await sb.from('submissions').update({status:'excluded'}).eq('id',s.id); if(q.error) throw q.error; await reload() }).catch(()=>{})) }
+  else if(a==='out'){ b.disabled=false; ask('이 제보를 인식 데이터에서 뺄까요? 사진이 없어서 다시 추가할 수 없어요.','빼기',()=>work('저장 중…',async()=>{ await sb.from('refs').delete().in('id',['s'+s.id,'k'+s.id]); const q=await sb.from('submissions').update({status:'excluded'}).eq('id',s.id); if(q.error) throw q.error; await reload() }).catch(()=>{})) }
 });
 
-async function approve(s){ const im=await loadImg(s.thumb), pins=subPins(s), feat=await computeFeat(s.thumb,pins), id='s'+s.id, now=new Date().toISOString();
-  let q=await sb.from('refs').upsert({id,course:s.actual,kind:'sub',src:'sub:'+s.id,w:im.naturalWidth,h:im.naturalHeight,pins,feat,added:now,updated:new Date(Date.now()+5000).toISOString()}); if(q.error) throw q.error;
-  q=await sb.from('submissions').update({status:'applied',thumb:null}).eq('id',s.id); if(q.error) throw q.error; delete THUMB[s.id]; await reload(); flash('인식 데이터로 추가했어요. 제보 사진은 지웠어요.') }
+// keep=true: 사진까지 기준 사진으로 남긴다 (내가 올린 제보만). 사진은 'k' 기준으로 옮기고 제보 쪽 사진은 지운다
+async function approve(s,keep){ const im=await loadImg(s.thumb), pins=subPins(s), feat=await computeFeat(s.thumb,pins), id=(keep?'k':'s')+s.id, now=new Date().toISOString();
+  let q=await sb.from('refs').upsert({id,course:s.actual,kind:keep?'manual':'sub',src:'sub:'+s.id,w:im.naturalWidth,h:im.naturalHeight,pins,feat,added:now,updated:new Date(Date.now()+5000).toISOString()}); if(q.error) throw q.error;
+  if(keep){ q=await sb.from('ref_images').upsert({id,data:s.thumb}); if(q.error) throw q.error; IMG[id]=s.thumb }
+  q=await sb.from('submissions').update({status:'applied',thumb:null}).eq('id',s.id); if(q.error) throw q.error; delete THUMB[s.id]; await reload();
+  flash(keep?'기준 사진으로 등록했어요. 기준 사진 탭에서 핀을 다시 고칠 수 있어요.':'인식 데이터로 추가했어요. 제보 사진은 지웠어요.') }
+const isOwn=s=>/-own$/.test(s.ver||'');
 
 // ---------- 기존 데이터 불러오기 (처음 한 번) ----------
 $('impbtn').onclick=()=>$('impfile').click();

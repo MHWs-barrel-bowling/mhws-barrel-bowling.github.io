@@ -291,13 +291,13 @@ const dbP=()=>Promise.resolve(null);
 // 제보 저장소 (Supabase). 비어 있으면 제보 버튼이 나오지 않는다.
 const SUBMIT={url:'https://zvqlabtyxrasvntyxqik.supabase.co',key:'sb_publishable_O24S9Ly6xl5dXjTnNYd8PQ_cU6k1uLP'};
 const canSubmit=()=>!!(SUBMIT.url&&SUBMIT.key);
-function thumbOf(img){ const k=Math.min(1,640/img.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.72) }
+function thumbOf(img){ const k=Math.min(1,(OWN?960:640)/img.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); let u=c.toDataURL('image/jpeg',OWN?0.82:0.72); if(u.length>290000) u=c.toDataURL('image/jpeg',0.6); return u }
 async function record(ok,actual){
   if(!LAST||LAST.done||!canSubmit()) return false; LAST.done=true;
   const withShot=true;
   try{
     const r=await fetch(SUBMIT.url+'/rest/v1/submissions',{method:'POST',headers:{apikey:SUBMIT.key,Authorization:'Bearer '+SUBMIT.key,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:LAST.manual?'manual1':'pins1'})});
+      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:(LAST.manual?'manual1':'pins1')+(OWN?'-own':'')})});
     return r.ok }catch(e){ return false } }
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){
@@ -388,6 +388,8 @@ function finish(ranked,ctx){
 // ---------- 핀 직접 찍기 ----------
 const PIC=['a/pin_s.png','a/pin_m.png','a/pin_l.png'], PSZ=[0.045,0.055,0.075];
 let PE=null;
+// 이 브라우저에서 관리 페이지에 로그인해 있으면 내 제보로 표시한다 (관리 페이지에서 사진째 기준 사진으로 등록 가능)
+const OWN=(()=>{ try{ return !!localStorage.getItem('sb-zvqlabtyxrasvntyxqik-auth-token') }catch(e){ return false } })();
 function openPinEd(){ if(!LAST||!LAST.img) return; const img=LAST.img, W=img.naturalWidth, H=img.naturalHeight, b=LAST.box||{x:0,y:0,w:W,h:H};
   PE={t:1,k:1,undo:[],W,H,b,pins:LAST.pins.map(p=>({x:(b.x+p.px*b.w)/W,y:(b.y+p.py*b.h)/H,t:p.t}))};
   const o=document.createElement('div'); o.id='pe'; o.className='pe'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','핀 직접 찍기');
