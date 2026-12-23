@@ -164,7 +164,7 @@ summary.ib::-webkit-details-marker{display:none}
   header.bar .views{order:3;flex-basis:100%}
   header.bar .ctools{order:4;flex-basis:100%;margin:0;justify-content:flex-end}
 }
-.own{color:var(--gold,#e8c46a)}</style>
+.own{color:var(--gold,#e8c46a)}.todaybar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(232,196,106,.45);border-radius:10px;background:rgba(232,196,106,.06);font-size:13.5px}.todaybar b{color:var(--gold,#e8c46a)}.todaybar select{min-width:180px}#tdinfo{color:var(--dim,#cdbd9c)}#tdsave{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--gold,#e8c46a);background:rgba(232,196,106,.15);color:var(--gold,#e8c46a);font-weight:700;cursor:pointer}.todaybar select{min-height:36px;border-radius:8px;background:var(--card);color:inherit;border:1px solid var(--line);padding:0 8px}</style>
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -185,7 +185,7 @@ summary.ib::-webkit-details-marker{display:none}
 <div class="filters" id="filters"><span class="lg2"><img src="a/pin_s.png" alt="">소형 <img src="a/pin_m.png" alt="">중형 <img src="a/pin_l.png" alt="">토템</span><div class="seg" role="group" aria-label="정렬"><button type="button" data-o="course" aria-pressed="true">코스별</button><button type="button" data-o="added" aria-pressed="false">추가순</button></div><button type="button" class="ckb" id="newonly" role="checkbox" aria-checked="false"><i></i><span>수정 안 한 새 스크린샷만</span><small id="newcnt"></small></button></div>
 <section id="refs" class="refview"><div class="cwrap"><input id="csearch" type="search" placeholder="코스 검색 (예: 겨울 3, 18)" aria-label="코스 검색"><nav class="clist" id="clist" aria-label="코스 목록"></nav></div><div><div class="chead" id="chead"></div><div class="grid" id="rgrid"><div class="empty">불러오는 중…</div></div></div></section>
 <section id="crown" hidden><iframe id="crownf" title="보유 금관퀘 목록 생성기" style="width:100%;border:0;background:transparent"></iframe></section>
-<section id="subs" hidden><div class="tabs" id="stabs"></div><div class="grid" id="sgrid"></div></section>
+<section id="subs" hidden><div class="todaybar" id="todaybar"><b>오늘의 코스</b><select id="tdsel" aria-label="오늘의 코스"></select><button type="button" id="tdsave">사이트에 표시</button><span id="tdinfo"></span></div><div class="tabs" id="stabs"></div><div class="grid" id="sgrid"></div></section>
 </div>
 
 <div class="modal" id="ed" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="edt">
@@ -250,7 +250,17 @@ async function sweep(){ if(SWEPT) return; SWEPT=true;
     await sb.from('submissions').update({thumb:null}).neq('status','pending').not('thumb','is',null);
     await sb.from('submissions').update({thumb:null,status:'excluded'}).eq('status','pending').lt('created_at',new Date(Date.now()-30*864e5).toISOString());
   }catch(e){ console.warn('sweep',e) } }
-async function reload(){ await sweep(); await Promise.all([loadRefs(),loadSubs()]); render() }
+async function reload(){ await sweep(); await Promise.all([loadRefs(),loadSubs(),loadTodayAdm()]); render() }
+// ---------- 오늘의 코스 ----------
+const resetAt=()=>{ const d=new Date(); d.setUTCHours(0,0,0,0); return d.getTime() };   // 한국 시간 오전 9시
+async function loadTodayAdm(){ const [t,v]=await Promise.all([sb.from('site_today').select('course,set_at').eq('id',1),sb.rpc('today_votes')]);
+  if(t.error||v.error){ $('tdsel').hidden=$('tdsave').hidden=true; $('tdinfo').textContent='supabase-today.sql 을 먼저 실행해 주세요.'; return }
+  const row=t.data[0]||{}, cur=row.course&&Date.parse(row.set_at)>=resetAt()?row.course:'';
+  $('tdsel').hidden=$('tdsave').hidden=false;
+  $('tdsel').innerHTML='<option value="">정하지 않음 (제보로만 추정)</option>'+COURSES.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===cur?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const vs=(v.data||[]).map(x=>esc(NAME[x.course]||x.course)+' '+(+x.n)+'건');
+  $('tdinfo').innerHTML='오늘 제보: '+(vs.length?vs.join(', '):'아직 없음')+(cur?' · 지금 <b>'+esc(NAME[cur]||cur)+'</b> 표시 중':'') }
+$('tdsave').onclick=()=>work('저장 중…',async()=>{ const c=$('tdsel').value; const q=await sb.from('site_today').upsert({id:1,course:c||null,set_at:new Date().toISOString()}); if(q.error) throw q.error; await loadTodayAdm(); flash(c?'오늘의 코스를 '+(NAME[c]||c)+'(으)로 표시해요. 내일 오전 9시에 자동으로 풀려요.':'오늘의 코스 지정을 풀었어요. 제보로만 추정해요.') }).catch(()=>{});
 
 // ---------- 그리기 ----------
 function layer(pins){ return pins.map(p=>'<img src="'+ICON[p.t|0]+'" alt="" style="left:'+(+p.x*100)+'%;top:'+(+p.y*100)+'%">').join('') }
