@@ -316,6 +316,9 @@ let runId=0;
 let LAST=null;
 const dbP=()=>Promise.resolve(null);
 // 제보 저장소 (Supabase). 비어 있으면 제보 버튼이 나오지 않는다.
+// 제보용 핀: 앞 두 값은 인식용 좌표, 뒤 두 값은 사진 전체 기준 위치(0~1). 관리 페이지는 뒤 두 값으로 핀을 그린다
+function subPinsOut(){ const im=LAST.img, W=im.naturalWidth||1, H=im.naturalHeight||1, b=LAST.box||{x:0,y:0,w:W,h:H};
+  return (LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+((b.x+p.px*b.w)/W).toFixed(4),+((b.y+p.py*b.h)/H).toFixed(4)]) }
 const SUBMIT={url:'https://zvqlabtyxrasvntyxqik.supabase.co',key:'sb_publishable_O24S9Ly6xl5dXjTnNYd8PQ_cU6k1uLP'};
 const canSubmit=()=>!!(SUBMIT.url&&SUBMIT.key);
 function thumbOf(img){ const k=Math.min(1,(OWN?960:640)/img.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); let u=c.toDataURL('image/jpeg',OWN?0.82:0.72); if(u.length>290000) u=c.toDataURL('image/jpeg',0.6); return u }
@@ -324,7 +327,7 @@ async function record(ok,actual){
   const withShot=true;
   try{
     const r=await fetch(SUBMIT.url+'/rest/v1/submissions',{method:'POST',headers:{apikey:SUBMIT.key,Authorization:'Bearer '+SUBMIT.key,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:(LAST.pins||[]).map(p=>[+p.X.toFixed(3),+p.Y.toFixed(3),p.t,+p.px.toFixed(3),+p.py.toFixed(3)]),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:(LAST.manual?'manual1':'pins1')+(OWN?'-own':'')})});
+      body:JSON.stringify({guess:LAST.guess,actual,ok,score:LAST.conf,pins:subPinsOut(),thumb:withShot&&LAST.img?thumbOf(LAST.img):null,ver:(LAST.manual?'manual2':'pins2')+(OWN?'-own':'')})});
     return r.ok }catch(e){ return false } }
 const optList=()=>D.map(c=>'<option value="'+esc(c.n)+'">'+esc(title(c))+'</option>').join('');
 function fbBar(name){

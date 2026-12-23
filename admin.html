@@ -241,7 +241,14 @@ const cleanSub=x=>({id:+x.id, created_at:x.created_at, guess:String(x.guess||'')
 async function loadSubs(){ const {data,error}=await sb.from('submissions').select('id,created_at,guess,actual,ok,score,pins,status,edited,ver').neq('ver','test').order('id'); if(error) throw error;
   const need=data.filter(x=>x.status==='pending').map(x=>x.id).filter(id=>!(id in THUMB));
   for(let k=0;k<need.length;k+=15){ const {data:t}=await sb.from('submissions').select('id,thumb').in('id',need.slice(k,k+15)); for(const r of t||[]) THUMB[r.id]=safeImg(r.thumb) }
-  SUBS=data.map(cleanSub) }
+  SUBS=data.map(cleanSub); await fixOldPins() }
+// 예전 제보(pins1·manual1)는 핀 위치가 '잘라 낸 게임 화면' 기준이라, 사진에 여백이 있으면 어긋나 보인다. 사진 전체 기준으로 바꿔 그린다
+const BOXFIX={};
+async function fixOldPins(){ const PM=await import('./pins.js');
+  for(const s of SUBS){ if(!/^(pins1|manual1)/.test(s.ver)||s.edited||!THUMB[s.id]) continue;
+    if(!(s.id in BOXFIX)){ try{ const im=await loadImg(THUMB[s.id]), W=im.naturalWidth, H=im.naturalHeight, b=PM.trimBox(im); BOXFIX[s.id]={x:b.x/W,y:b.y/H,w:b.w/W,h:b.h/H} }catch(e){ BOXFIX[s.id]=null } }
+    const b=BOXFIX[s.id]; if(!b||(b.x<0.003&&b.y<0.003&&b.w>0.994&&b.h>0.994)) continue;
+    s.pins=s.pins.map(p=>[p[0],p[1],p[2],+(b.x+(+p[3])*b.w).toFixed(4),+(b.y+(+p[4])*b.h).toFixed(4)]) } }
 async function images(ids){ const need=ids.filter(i=>!(i in IMG)); for(let k=0;k<need.length;k+=20){ const {data}=await sb.from('ref_images').select('id,data').in('id',need.slice(k,k+20)); for(const r of data||[]) IMG[r.id]=safeImg(r.data); for(const i of need.slice(k,k+20)) if(!(i in IMG)) IMG[i]='' } }
 // 검수 끝난 제보의 사진은 지우고 핀·인식 데이터만 남긴다. 30일 넘게 대기한 제보도 사진을 지우고 제외한다.
 let SWEPT=false;
