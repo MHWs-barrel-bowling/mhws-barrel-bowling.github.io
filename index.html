@@ -167,6 +167,7 @@ html.peon{overflow:hidden}
 .today[hidden]{display:none}.today>img{width:40px;height:40px;flex:none}.today span{flex:1;min-width:0}.today b{color:var(--gold)}.today small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
 .today button{flex:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:rgba(232,196,106,.1);border:1px solid rgba(232,196,106,.55);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .today button:hover,.today button:focus-visible{background:rgba(232,196,106,.22);outline:none}
+.card.tc{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(232,196,106,.35)}.tdtag{flex:none;align-self:center;padding:2px 9px;border-radius:999px;background:var(--gold);color:#2a1d0c;font-size:12.5px;font-weight:800}
 .card.flash{animation:cflash 1.6s ease-out}@keyframes cflash{0%,30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--gold)}}
 .fbshot{flex-basis:100%;font-size:12px;color:var(--dim)}
@@ -254,7 +255,7 @@ const D=[{"n": "코스1", "g": "상시", "num": 1, "rate": 6, "grind": "보통",
 "겨울축제코스5":"어두운 저녁, 보라 깃발. 노란 통 두 줄이 아치형, 가운데 고양이 핀, 앞에 빨간 병 흩어짐"}
 ;
 const GR={'매우매우매우쉬움':['매우 쉬움','var(--good)',0],'아주 쉬움':['매우 쉬움','var(--good)',0],'매우 쉬움':['매우 쉬움','var(--good)',0],'쉬움':['쉬움','var(--good)',1],'약간 쉬움':['약간 쉬움','#c3cf6a',2],'보통':['보통','var(--mid)',3],'어려움':['어려움','var(--bad)',4]};
-let G='all',EZ=false,SORT='num',Q='';
+let TODAY=null, G='all',EZ=false,SORT='num',Q='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FT={'여름':'여름 축제 통은 비치볼처럼 잘 튀어요. 조준을 끝까지 내리면 무조건 위로 던져 올리니, 던져 올려야 하는 배치가 아니면 조심','가을':'가을 축제 통(소울)은 아래로 조준해도 일정 거리를 떠서 날아가고, 튀는 방향이 불규칙해요'};
 const PN={s:'소형',m:'중형',l:'초대형',g:'초대형',r:'돌'},PL=k=>k==='r'?'돌':PN[k]+' 핀',PI={s:'pin_s',m:'pin_m',l:'pin_l',g:'pin_l',r:'rock'};
@@ -270,7 +271,7 @@ function card(c){
   const st=gr?'<div class="st">'+df+'</div>':'<div class="na">작성자 난이도 평가 없음</div>';
   const s=c.s.length?'<ol>'+c.s.map((x,i)=>'<li><div class="ch"><img src="a/hex.png" alt="">'+(i+1)+'구</div><span class="n"><img src="a/'+PI[(c.t&&c.t[i])||'s']+'.png" alt="'+PL((c.t&&c.t[i])||'s')+'" title="'+PL((c.t&&c.t[i])||'s')+' 노림">'+'</span><div><span><img src="a/stand.png" alt="서는 위치" title="서는 위치">'+esc(x[0])+'</span><em><img src="a/aim.png" alt="조준하는 곳" title="조준하는 곳">'+esc(x[1])+'</em></div></li>').join('')+'</ol>':'<div class="na">글로 정리된 족보가 없어요. 영상을 참고하세요.</div>';
   const lk=(c.p.length?'<div class="gl">'+c.p.map((u,i)=>'<a class="dc" href="'+u+'" target="_blank" rel="noopener"><img src="a/dcpaw.png" alt="">갤 공략'+(c.p.length>1?' '+(i+1):'')+' 보기</a>').join('')+'</div>':'')+'<div class="lk">'+(c.x||[]).map(a=>'<a class="jp" href="'+a[1]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a>').join('')+c.v.map((u,i)=>'<a class="yt" href="'+u+'" target="_blank" rel="noopener">▶ 영상'+(c.v.length>1?' '+(i+1):'')+'</a>').join('')+'</div>';
-  return '<article id="c-'+esc(c.n)+'" class="card'+(gr&&gr[2]===0?' top':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+tag+INFO+'</div>'+st+lk+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+'</article>' }
+  return '<article id="c-'+esc(c.n)+'" class="card'+(gr&&gr[2]===0?' top':'')+(c.n===TODAY?' tc':'')+'"><div class="hd"><h2>'+title(c)+'</h2>'+(c.n===TODAY?'<span class="tdtag">오늘</span>':'')+tag+INFO+'</div>'+st+lk+s+(c.note?'<p class="note"><img src="a/ast.png" alt="">'+esc(c.note)+'</p>':'')+(c.xn?'<p class="note xn"><img src="a/ast.png" alt=""><span><b>해외 공략</b> '+esc(c.xn)+'</span></p>':'')+(FT[c.g]?'<p class="note ft"><img src="a/barrel.png" alt=""><span><b>축제 통</b> '+esc(FT[c.g])+'</span></p>':'')+'</article>' }
 // 축제 기간 (한국 시간). 새 축제 일정이 나오면 여기에 추가
 const FESTS=[{g:'겨울',s:'2026-12-02T09:00:00+09:00',e:'2027-01-13T08:59:00+09:00'}];
 const NOWF=FESTS.find(f=>{ const t=Date.now(); return t>=Date.parse(f.s)&&t<=Date.parse(f.e) });
@@ -293,14 +294,14 @@ async function loadToday(){ const h={apikey:'sb_publishable_O24S9Ly6xl5dXjTnNYd8
   const reset=new Date(); reset.setUTCHours(0,0,0,0);   // 한국 시간 오전 9시 = UTC 0시
   const set=t[0]&&t[0].course&&Date.parse(t[0].set_at)>=reset.getTime()?t[0].course:null, sc={};
   for(const x of Array.isArray(v)?v:[]) if(D.some(c=>c.n===x.course)) sc[x.course]=(sc[x.course]||0)+(+x.n||0);
-  const votes={...sc}; if(set) sc[set]=(sc[set]||0)+5;
+  if(set) sc[set]=(sc[set]||0)+5;
   const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0]; if(!top) return;
-  const c=D.find(x=>x.n===top[0]), n=votes[top[0]]||0, el=document.getElementById('today');
+  const c=D.find(x=>x.n===top[0]), el=document.getElementById('today');
   el.innerHTML='<img src="a/pin_l.png" alt=""><span>'+(set===top[0]?'오늘의 코스는 <b>'+title(c)+'</b>예요':'오늘의 코스는 <b>'+title(c)+'</b>일 확률이 높아요')
-    +'<small>'+[set===top[0]?'관리자 확인':'',n?'오늘 제보 '+n+'건':''].filter(Boolean).join(' · ')+'</small></span><button type="button">공략 보기</button>';
+    +'</span><button type="button">공략 보기</button>';
   el.querySelector('button').onclick=()=>{ if(!document.getElementById('c-'+c.n)){ G='all'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.g==='all'))); render() }
     const card=document.getElementById('c-'+c.n); card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash') };
-  el.hidden=false }
+  el.hidden=false; TODAY=c.n; render() }
 loadToday();
 
 // ---------- 스크린샷으로 코스 찾기 ----------
