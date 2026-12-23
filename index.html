@@ -164,9 +164,10 @@ html.peon{overflow:hidden}
 .again img{width:20px;height:20px}.again:hover,.again:focus-visible{background:rgba(232,196,106,.18);outline:none}
 .dl.done .again{display:inline-flex}.dl.done .camb{display:none!important}
 .today{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(232,196,106,.6);background:radial-gradient(120% 180% at 0% 50%,rgba(232,196,106,.22),rgba(232,196,106,.04) 70%),#1d1712;font-size:15px}
-.today[hidden]{display:none}.today>img{width:40px;height:40px;flex:none}.today span{flex:1;min-width:0}.today b{color:var(--gold)}.today small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
-.today button{flex:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:rgba(232,196,106,.1);border:1px solid rgba(232,196,106,.55);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.today[hidden]{display:none}.today>img{width:40px;height:40px;flex:none}.today span{flex:1;min-width:0}.today b{color:var(--gold);white-space:nowrap}.today small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+.today button{flex:none;align-self:center;font:inherit;font-size:13.5px;font-weight:700;color:var(--gold);background:rgba(232,196,106,.1);border:1px solid rgba(232,196,106,.55);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .today button:hover,.today button:focus-visible{background:rgba(232,196,106,.22);outline:none}
+@media (max-width:480px){.today{font-size:14px;gap:10px;padding:10px}.today>img{width:34px;height:34px}.today button{padding:6px 11px;font-size:13px}}
 .card.tc{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(232,196,106,.35)}.tdtag{flex:none;align-self:center;padding:2px 9px;border-radius:999px;background:var(--gold);color:#2a1d0c;font-size:12.5px;font-weight:800}
 .card.flash{animation:cflash 1.6s ease-out}@keyframes cflash{0%,30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--gold)}}
@@ -297,7 +298,7 @@ async function loadToday(){ const h={apikey:'sb_publishable_O24S9Ly6xl5dXjTnNYd8
   if(set) sc[set]=(sc[set]||0)+5;
   const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0]; if(!top) return;
   const c=D.find(x=>x.n===top[0]), el=document.getElementById('today');
-  el.innerHTML='<img src="a/pin_l.png" alt=""><span>'+(set===top[0]?'오늘의 코스는 <b>'+title(c)+'</b>예요':'오늘의 코스는 <b>'+title(c)+'</b>일 확률이 높아요')
+  el.innerHTML='<img src="a/pin_l.png" alt=""><span>'+'오늘의 코스는 <b>'+title(c)+'</b>'+(set===top[0]?('013678'.includes(String(c.num).slice(-1))?'이에요':'예요'):'일 확률이 높아요')
     +'</span><button type="button">공략 보기</button>';
   el.querySelector('button').onclick=()=>{ if(!document.getElementById('c-'+c.n)){ G='all'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.g==='all'))); render() }
     const card=document.getElementById('c-'+c.n); card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash') };
