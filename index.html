@@ -303,7 +303,7 @@ async function loadToday(){ const h={apikey:'sb_publishable_O24S9Ly6xl5dXjTnNYd8
     +'</span><button type="button">공략 보기</button>';
   el.querySelector('button').onclick=()=>{ if(!document.getElementById('c-'+c.n)){ G='all'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.g==='all'))); render() }
     const card=document.getElementById('c-'+c.n); card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash') };
-  TODAY=c.n; render() }   // 배너는 띄우지 않고 카드에 금색 테두리만
+  el.hidden=false; TODAY=c.n; render() }
 loadToday();
 
 // ---------- 방문자 수 (브라우저마다 임의 번호만 보냄, 화면을 보고 있을 때 1분마다) ----------
