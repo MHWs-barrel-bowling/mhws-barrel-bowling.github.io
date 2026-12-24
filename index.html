@@ -299,7 +299,7 @@ async function loadToday(){ const h={apikey:'sb_publishable_O24S9Ly6xl5dXjTnNYd8
   if(set) sc[set]=(sc[set]||0)+5;
   const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0]; if(!top) return;
   const c=D.find(x=>x.n===top[0]), el=document.getElementById('today');
-  el.innerHTML='<img src="a/pin_l.png" alt=""><span>'+'오늘의 코스는 <b>'+title(c)+'</b>'+(set===top[0]?('013678'.includes(String(c.num).slice(-1))?'이에요':'예요'):'일 확률이 높아요')
+  el.innerHTML='<img src="a/pin_l.png" alt=""><span>'+'오늘의 코스는 <b>'+title(c)+'</b>일 가능성이 높아요'
     +'</span><button type="button">공략 보기</button>';
   el.querySelector('button').onclick=()=>{ if(!document.getElementById('c-'+c.n)){ G='all'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.g==='all'))); render() }
     const card=document.getElementById('c-'+c.n); card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash') };
