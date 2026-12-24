@@ -258,7 +258,9 @@ async function sweep(){ if(SWEPT) return; SWEPT=true;
     await sb.from('submissions').update({thumb:null,status:'excluded'}).eq('status','pending').lt('created_at',new Date(Date.now()-30*864e5).toISOString());
   }catch(e){ console.warn('sweep',e) } }
 // ---------- 방문자 수 ----------
-async function loadVisits(){ const {data,error}=await sb.rpc('visit_stats'); const el=$('vstat');
+let EXCL=false;
+async function loadVisits(){ if(!EXCL){ EXCL=true; try{ let v=localStorage.getItem('vid'); if(!v){ v=crypto.randomUUID(); localStorage.setItem('vid',v) } await sb.rpc('exclude_me',{v}) }catch(e){} }
+  const {data,error}=await sb.rpc('visit_stats'); const el=$('vstat');
   if(error||!data){ el.hidden=false; el.textContent='방문자 수: supabase-visits.sql 실행 필요'; el.classList.add('off'); return }
   el.classList.remove('off'); el.hidden=false;
   const mx=Math.max(1,...data.days.map(d=>d.n));
